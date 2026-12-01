@@ -34,7 +34,7 @@ Each payload has its own entry contract; Linux and U-Boot are not assumed to use
 - `make bootloader` produces build/bootloader/miniboot.elf, .bin and .map.
 - `make payload` (singular; PAYLOAD defaults to baremetal) invokes the selected payload Makefile. Only baremetal is implemented. Standalone builds: `make -C bootloader`, `make -C payloads/baremetal`.
 - `make all` (default) dispatches both; parallel invocation is supported by the recursive rule design, but final parallel-build evidence is pending. `make flash_bl` delegates to bootloader/Makefile; do not execute without approval.
-- Output-path regression in reviewed commit b34e92a: payload ELF/BIN/MAP currently at build/payloads/baremetal.{elf,bin,map}, with objects in build/payloads/baremetal/. Recommended correction: TARGET := $(BUILD_DIR)/payloads/baremetal/payload, restoring original documented artifact paths and allowing a directory-only clean rule. Pending developer correction.
+- Payload artifact paths restored in commit 38c16614fb8745a276beec0414ea4c9b2930a168: `make payload` produces build/payloads/baremetal/payload.elf, .bin and .map alongside component objects and dependencies. Component clean removes only build/payloads/baremetal/; the previous sibling-file wildcard is removed. Run a project clean once when migrating from the old layout to remove stale sibling artifacts. Final build verification pending.
 - build/ remains ignored. Clean rebuild and checksum equivalence verification for refactoring remain pending.
 
 ## Verified Stage 1 sequence

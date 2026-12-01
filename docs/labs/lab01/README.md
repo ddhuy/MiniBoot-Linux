@@ -11,7 +11,7 @@ Understand independent linking, physical storage vs LMA vs VMA, Flash/SRAM/SDRAM
 | 1.1.3 | Storage address, VMA and LMA | Complete |
 | 1.1.4 | Stage 1 linker script and startup | Complete |
 | 1.1.5 | Stage 2 linker script and startup | Complete (artifact verified) |
-| 1.1.6 | Independent compilation and verification | In progress (refactor reviewed) |
+| 1.1.6 | Independent compilation and verification | In progress (refactor corrected; verification pending) |
 
 ## Stage 1 requirements (met)
 - Flash XIP from 0x08000000, partition 128 KiB; internal SRAM 192 KiB.
@@ -40,7 +40,7 @@ Use installed toolchain prefix as needed. make flash_bl programs the board via O
 - Developer verified ELF sections, segments, symbols, raw BIN size (596 bytes), vectors and initializers.
 
 ## Payload build and inspect
-The commands below use the intended restored payload artifact paths. At reviewed commit b34e92a, the payload TARGET incorrectly emits build/payloads/baremetal.{elf,bin,map}; fix TARGET before running the inspection commands below.
+The original payload artifact paths are restored in commit 38c16614fb8745a276beec0414ea4c9b2930a168. Run a project-wide `make clean` once before rebuilding to remove stale sibling artifacts from the earlier layout. Confirm BUILD_DIR points to the intended generated directory first.
 ```sh
 make payload
 arm-none-eabi-objdump -h build/payloads/baremetal/payload.elf
@@ -54,7 +54,7 @@ od -An -tx4 -j 0x24c -N8 build/payloads/baremetal/payload.bin
 Offsets are specific to the inspected build; rederive if layout changes. Do not flash or execute Stage 2 yet.
 
 ## Remaining work
-Lesson 1.1.6: recursive build refactor reviewed at b34e92a. Restore payload TARGET to $(BUILD_DIR)/payloads/baremetal/payload and remove the broad clean wildcard. Keep each component's generated artifacts inside its own directory.
+Lesson 1.1.6: recursive build refactor reviewed at b34e92a. Payload TARGET restored to $(BUILD_DIR)/payloads/baremetal/payload and broad clean wildcard removed in 38c1661. Each component owns its output directory; final verification below remains pending.
 
 ### Verification checklist (pending final evidence)
 - Clean-build root targets `make bootloader` and `make payload` separately, then `make all` and `make -j8 all` from clean states.

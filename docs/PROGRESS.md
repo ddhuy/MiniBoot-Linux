@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-30
 
-Current lab: **Lab 1.1 — in progress; Lesson 1.1.6 in progress (build refactor reviewed; fixes and verification pending)**
+Current lab: **Lab 1.1 — in progress; Lesson 1.1.6 in progress (build refactor reviewed and corrected; verification pending)**
 
 Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 0 / 32 (excluding Lab 0).
 
@@ -34,7 +34,7 @@ Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 0 / 32 (exc
 - [x] 1.1.3 Storage, VMA/LMA (quiz C; pointer relocation follow-up B correct).
 - [x] 1.1.4 Stage 1 linker/startup, build, source review and developer hardware verification.
 - [x] 1.1.5 Stage 2 linker/startup, source review, ELF and raw BIN verification (developer); PHDRS/MPU quiz C and XN quiz B correct. Source commit 15b963225d187b1e84a82727f19da2937dd3cb8f. Hardware execution deferred.
-- [ ] 1.1.6 Independent compilation and verification. Recursive component Makefiles reviewed at b34e92ad73aef6c54a9784971972c0918e3aea78. Payload artifact path regression and clean wildcard require follow-up; final build/checksum/ELF evidence pending. Developer reports creating tag lab-1.1.5; tag not independently verified.
+- [ ] 1.1.6 Independent compilation and verification. Recursive component Makefiles reviewed at b34e92ad73aef6c54a9784971972c0918e3aea78. Payload artifact path regression and clean wildcard corrected in 38c16614fb8745a276beec0414ea4c9b2930a168; final build/checksum/ELF evidence pending. Developer reports creating tag lab-1.1.5; tag not independently verified.
 
 See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
 
@@ -76,7 +76,7 @@ See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
 
 ## Next lab
 
-Lesson 1.1.6 — Correct payload TARGET and narrow clean rule, then clean-build each component separately and together (including parallel build), verify ELF/BIN/MAP isolation, compare pre/post-refactor and standalone/combined BIN checksums, test incremental dependency isolation inside component directories, and confirm final Stage 2 vector alignment metadata. Integrated SDRAM setup and handoff follow in later labs.
+Lesson 1.1.6 — Payload TARGET and clean rule corrected; clean-build each component separately and together (including parallel build), verify ELF/BIN/MAP isolation, compare pre/post-refactor and standalone/combined BIN checksums, test incremental dependency isolation inside component directories, and confirm final Stage 2 vector alignment metadata. Integrated SDRAM setup and handoff follow in later labs.
 
 ## Record format for subsequent labs
 
