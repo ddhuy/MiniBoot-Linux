@@ -1,8 +1,8 @@
 # MiniBoot-Linux — Progress
 
-Last updated: 2026-11-25
+Last updated: 2026-11-30
 
-Current lab: **Lab 1.1 — in progress; Lesson 1.1.5 ready to start**
+Current lab: **Lab 1.1 — in progress; Lesson 1.1.6 ready to start**
 
 Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 0 / 32 (excluding Lab 0).
 
@@ -33,7 +33,7 @@ Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 0 / 32 (exc
 - [x] 1.1.2 Memory layout (quiz B and bonus correct).
 - [x] 1.1.3 Storage, VMA/LMA (quiz C; pointer relocation follow-up B correct).
 - [x] 1.1.4 Stage 1 linker/startup, build, source review and developer hardware verification.
-- [ ] 1.1.5 Stage 2 linker and startup.
+- [x] 1.1.5 Stage 2 linker/startup, source review, ELF and raw BIN verification (developer); PHDRS/MPU quiz C and XN quiz B correct. Source commit 15b963225d187b1e84a82727f19da2937dd3cb8f. Hardware execution deferred.
 - [ ] 1.1.6 Independent compilation and verification.
 
 See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
@@ -42,7 +42,7 @@ See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
 
 | Phase | Completed | Status |
 | --- | --- | --- |
-| 1 — Custom bootloader | 0/4 | In progress (Lab 1.1, 4/6 lessons) |
+| 1 — Custom bootloader | 0/4 | In progress (Lab 1.1, 5/6 lessons) |
 | 2 — U-Boot startup | 0/4 | Not started |
 | 3 — Global Data | 0/5 | Not started |
 | 4 — Relocation | 0/5 | Not started |
@@ -57,7 +57,7 @@ See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
 | --- | --- |
 | Target | STM32F429I-DISC1 |
 | Host OS | To be recorded |
-| arm-none-eabi-gcc / binutils | Toolchain working per developer; versions not recorded |
+| arm-none-eabi-gcc / binutils | GNU Arm toolchain 13.3.Rel1, GCC 13.3.1 per build log; exact binutils version not recorded |
 | GDB / OpenOCD | Exact versions not recorded |
 | Make / Python | To be recorded |
 | U-Boot revision | Not pinned |
@@ -67,7 +67,7 @@ See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
 
 ## Open setup notes
 
-- Stage 1 startup/linker/runtime test and root Makefile implemented. Other components remain scaffolding.
+- Stage 1 and Stage 2 startup/linker/runtime tests and root Makefile implemented. Other components remain scaffolding.
 - third_party directories contain placeholders; actual submodules will be added at the relevant labs.
 - docs/labs/lab01/ and lab02/ are tracked; add notes as labs proceed.
 - build/ is the agreed output directory and is ignored by Git.
@@ -76,7 +76,7 @@ See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
 
 ## Next lab
 
-Lesson 1.1.5 — Stage 2 linker script and startup. Implement independent SDRAM-linked payload, preserve initialized data and clear its own BSS. Integrated SDRAM setup and handoff follow in later labs.
+Lesson 1.1.6 — Independent compilation and verification. Clean-build each target separately and together, verify ELF/BIN/MAP isolation, compare artifacts and confirm final Stage 2 vector alignment metadata. Integrated SDRAM setup and handoff follow in later labs.
 
 ## Record format for subsequent labs
 
