@@ -4,7 +4,7 @@ BIN_DIR   := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 ROOT_DIR  ?= $(abspath $(BIN_DIR)/../..)
 BUILD_DIR ?= $(ROOT_DIR)/build
 
-TARGET    := $(BUILD_DIR)/payloads/baremetal
+TARGET    := $(BUILD_DIR)/payloads/baremetal/payload
 
 # Layers, like U-Boot: arch (CPU core) <- soc (chip) <- board (PCB).
 # Code includes "arch/...", "soc/..." and "board.h"; these variables pick which.
@@ -48,7 +48,6 @@ all: $(TARGET).bin
 
 clean:
 	@rm -rf -- "$(BUILD_DIR)/payloads/baremetal"
-	@rm -f  -- "$(TARGET)"*
 	@echo "==== Cleaned Bare-Metal App!"
 
 $(TARGET).bin: $(TARGET).elf
