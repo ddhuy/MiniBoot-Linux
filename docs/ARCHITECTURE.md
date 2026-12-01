@@ -1,6 +1,6 @@
 # MiniBoot-Linux — Architecture
 
-Status: Lab 1.1.4 verified by developer hardware tests. Stage 2 is planned, not implemented.
+Status: Lab 1.1.4 verified by developer hardware tests. Stage 2 implemented and ELF/BIN verified by developer in Lab 1.1.5; hardware execution pending.
 
 ## Target and goals
 STM32F429I-DISC1, Cortex-M4 without MMU. Learn independent loading, U-Boot startup, Global Data, relocation and no-MMU Linux.
@@ -29,10 +29,15 @@ Each payload has its own entry contract; Linux and U-Boot are not assumed to use
 - payloads/mini-uboot/: future GD and relocation experiments.
 - third_party/, configs/, patches/: future pinned upstream dependencies.
 - Root Makefile currently owns build rules; component Makefiles may be introduced later.
-- make bootloader produces build/bootloader/miniboot.elf, .bin and .map; build/ is ignored.
+- `make bootloader` produces build/bootloader/miniboot.elf, .bin and .map.
+- `make payloads` produces build/payloads/baremetal/payload.elf, .bin and .map.
+- `make all` builds both independent images; common compiler flags and pattern rules, separate object lists, linker scripts and MAP paths. build/ is ignored.
 
 ## Verified Stage 1 sequence
 Reset -> MSP from vector table -> reset_handler (sets SP and VTOR, DSB/ISB) -> copy .data Flash to SRAM -> zero .bss -> main() -> runtime test and infinite loop.
 Soft-float ABI, no heap, 4 KiB stack. No clock/SDRAM/MPU setup or Stage 2 handoff yet.
+
+## Stage 2 implementation (Lab 1.1.5)
+Source commit 15b963225d187b1e84a82727f19da2937dd3cb8f. Software entry assumes privileged Thread mode using MSP and initialized executable SDRAM. Startup sets SP and VTOR, executes DSB/ISB, preserves initialized .data, clears BSS and calls main. The expected success marker is 0x600D0002; not yet observed on hardware. Explicit PHDRS separates RX code and RW data in ELF; these flags do not configure MPU permissions. Raw image measured 596 bytes in developer inspection before final commit; clean rebuild verification remains in 1.1.6.
 
 See [memory layout](MEMORY_LAYOUT.md), [boot protocol](BOOT_PROTOCOL.md), [lab requirements](labs/lab01/README.md), and [evidence](labs/lab01/NOTES.md).
