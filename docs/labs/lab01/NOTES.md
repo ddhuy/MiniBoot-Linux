@@ -152,3 +152,22 @@ All checks pass. 596 bytes equals image_end minus image_start; BSS clear is 8 by
 
 ### Outcome
 Lesson 1.1.5 passed at artifact level. Lesson 1.1.6 remains: clean-build each target separately and together, confirm independent artifacts and compare BINs, inspect final vector alignment and record results. Lab 1.1 not yet closed. SDRAM/MPU and handoff remain later labs.
+
+## Lab 1.1.6 — Recursive build refactoring review (2026-11-30)
+
+Source commit: [b34e92a](https://github.com/ddhuy/MiniBoot-Linux/commit/b34e92ad73aef6c54a9784971972c0918e3aea78). Reviewed all four changed Makefiles. No firmware source changes in this commit. Developer reports creating lab-1.1.5 tag; not independently verified.
+
+Root Makefile dispatches via $(MAKE) -C, exports absolute ROOT_DIR/BUILD_DIR and ARCH/SOC/BOARD, defaults PAYLOAD to baremetal, exposes make payload (singular) and retains make flash_bl. Children use local source/linker paths, independent object/dependency lists, separate flags and linker rules, and shared mk/toolchain.mk. No mk/common.mk introduced; shared rules can be considered later. Conditional toolchain defaults improve configurability but retain local absolute default.
+
+### Review findings
+| ID | Severity | Finding / recommendation |
+| --- | --- | --- |
+| R01 | Required for agreed interface | Payload TARGET is $(BUILD_DIR)/payloads/baremetal, so ELF/BIN/MAP are siblings of object directory instead of contained in it. Restore $(BUILD_DIR)/payloads/baremetal/payload. |
+| R02 | Recommended | Payload clean uses rm -f -- "$(TARGET)"*; can match unrelated sibling files. After R01, remove wildcard and delete only component output directory. |
+| R03 | Low | Both component INCLUDES use -I ./ after changing working directory; old root include path is no longer present. Current test sources do not require project-root headers, but use explicit -I $(ROOT_DIR) if that include contract is needed. |
+| R04 | Low | Changes to Makefiles, flags or toolchain variables do not automatically invalidate all objects; use clean rebuilds for configuration changes. MAP is a link side effect, not independent tracked target. |
+| R05 | Defensive | Clean paths use quoted arguments, but BUILD_DIR is overridable; ensure intended generated directory before cleaning. PAYLOAD should select only known implemented components. |
+
+Recursive Make processes have separate local variable namespaces; exported variables and command-line overrides can still propagate. A single root make -W test is no longer sufficient for child-local dependencies. Use child-local -n -W tests and inspect root dispatch/build output separately. Repeated root make all can print recursive dispatch even if no compiler/linker runs.
+
+Final status: source review complete with R01 open; no independent compile or hardware execution performed. Need final developer build logs/checksums (including baseline comparison if available), component clean isolation, incremental and parallel results, and final vector alignment evidence. Lab 1.1.6 remains open. Documentation updated without editing firmware or Makefiles.

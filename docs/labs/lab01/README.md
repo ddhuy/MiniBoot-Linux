@@ -11,7 +11,7 @@ Understand independent linking, physical storage vs LMA vs VMA, Flash/SRAM/SDRAM
 | 1.1.3 | Storage address, VMA and LMA | Complete |
 | 1.1.4 | Stage 1 linker script and startup | Complete |
 | 1.1.5 | Stage 2 linker script and startup | Complete (artifact verified) |
-| 1.1.6 | Independent compilation and verification | Next |
+| 1.1.6 | Independent compilation and verification | In progress (refactor reviewed) |
 
 ## Stage 1 requirements (met)
 - Flash XIP from 0x08000000, partition 128 KiB; internal SRAM 192 KiB.
@@ -40,8 +40,9 @@ Use installed toolchain prefix as needed. make flash_bl programs the board via O
 - Developer verified ELF sections, segments, symbols, raw BIN size (596 bytes), vectors and initializers.
 
 ## Payload build and inspect
+The commands below use the intended restored payload artifact paths. At reviewed commit b34e92a, the payload TARGET incorrectly emits build/payloads/baremetal.{elf,bin,map}; fix TARGET before running the inspection commands below.
 ```sh
-make payloads
+make payload
 arm-none-eabi-objdump -h build/payloads/baremetal/payload.elf
 arm-none-eabi-readelf -lW build/payloads/baremetal/payload.elf
 arm-none-eabi-nm -n build/payloads/baremetal/payload.elf
@@ -53,6 +54,17 @@ od -An -tx4 -j 0x24c -N8 build/payloads/baremetal/payload.bin
 Offsets are specific to the inspected build; rederive if layout changes. Do not flash or execute Stage 2 yet.
 
 ## Remaining work
-Lesson 1.1.6: clean-build each target independently and both together; verify separate ELF/BIN/MAP artifacts, compare results and check final vector-table alignment metadata. SDRAM initialization/MPU setup (1.2), image format/CRC (1.3), and integrated handoff (1.4) are outside this lab.
+Lesson 1.1.6: recursive build refactor reviewed at b34e92a. Restore payload TARGET to $(BUILD_DIR)/payloads/baremetal/payload and remove the broad clean wildcard. Keep each component's generated artifacts inside its own directory.
+
+### Verification checklist (pending final evidence)
+- Clean-build root targets `make bootloader` and `make payload` separately, then `make all` and `make -j8 all` from clean states.
+- Verify standalone builds with `make -C bootloader` and `make -C payloads/baremetal`; check that component clean targets leave the other component untouched.
+- Compare raw BIN SHA-256 before/after refactor (if baseline recorded) and independent/combined builds; record measured sizes and artifact paths.
+- Verify no compilation/linking on repeated up-to-date `make all` (recursive dispatch messages are normal).
+- Simulate source and linker changes with child-local commands, e.g. `make -C bootloader -n -W common/main.c all`, `make -C payloads/baremetal -n -W main.c all`, and `make -C payloads/baremetal -n -W linker.ld all`. Root -W with root-relative filenames does not reliably simulate child dependencies.
+- Check both ELF program headers and raw vectors, including final payload .isr_vector alignment (expected 2**9).
+- No flashing or Stage 2 execution required.
+
+ SDRAM initialization/MPU setup (1.2), image format/CRC (1.3), and integrated handoff (1.4) are outside this lab.
 
 See [architecture](../../ARCHITECTURE.md), [memory layout](../../MEMORY_LAYOUT.md), [boot protocol](../../BOOT_PROTOCOL.md) and [results](NOTES.md).

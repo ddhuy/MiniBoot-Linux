@@ -28,10 +28,14 @@ Each payload has its own entry contract; Linux and U-Boot are not assumed to use
 - payloads/baremetal/: independent Stage 2 test.
 - payloads/mini-uboot/: future GD and relocation experiments.
 - third_party/, configs/, patches/: future pinned upstream dependencies.
-- Root Makefile currently owns build rules; component Makefiles may be introduced later.
+- Root Makefile orchestrates recursive component builds with exported absolute ROOT_DIR and BUILD_DIR, and ARCH/SOC/BOARD configuration.
+- bootloader/Makefile and payloads/baremetal/Makefile own independent source lists, flags, object/dependency paths, linker scripts, MAP files and clean targets.
+- mk/toolchain.mk shares toolchain settings; TOOLCHAIN_PATH and CROSS_COMPILE use conditional defaults. Component flags/rules remain local; no mk/common.mk yet.
 - `make bootloader` produces build/bootloader/miniboot.elf, .bin and .map.
-- `make payloads` produces build/payloads/baremetal/payload.elf, .bin and .map.
-- `make all` builds both independent images; common compiler flags and pattern rules, separate object lists, linker scripts and MAP paths. build/ is ignored.
+- `make payload` (singular; PAYLOAD defaults to baremetal) invokes the selected payload Makefile. Only baremetal is implemented. Standalone builds: `make -C bootloader`, `make -C payloads/baremetal`.
+- `make all` (default) dispatches both; parallel invocation is supported by the recursive rule design, but final parallel-build evidence is pending. `make flash_bl` delegates to bootloader/Makefile; do not execute without approval.
+- Output-path regression in reviewed commit b34e92a: payload ELF/BIN/MAP currently at build/payloads/baremetal.{elf,bin,map}, with objects in build/payloads/baremetal/. Recommended correction: TARGET := $(BUILD_DIR)/payloads/baremetal/payload, restoring original documented artifact paths and allowing a directory-only clean rule. Pending developer correction.
+- build/ remains ignored. Clean rebuild and checksum equivalence verification for refactoring remain pending.
 
 ## Verified Stage 1 sequence
 Reset -> MSP from vector table -> reset_handler (sets SP and VTOR, DSB/ISB) -> copy .data Flash to SRAM -> zero .bss -> main() -> runtime test and infinite loop.

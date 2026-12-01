@@ -117,7 +117,7 @@ Milestone: Demonstrate a recoverable boot design. CRC32 detects accidental corru
 - docs/labs/: lab requirements, observations and evidence, created as needed.
 - build/: generated artifacts (ignore in Git).
 
-For every lab, review requirements, implement locally, inspect staged/unstaged/untracked changes, build and test, record evidence and remaining issues, update PROGRESS.md, then commit/tag with developer approval. Never flash, commit or push automatically without permission.
+For every lab, review requirements, implement locally, inspect staged/unstaged/untracked changes, build and test, record evidence and remaining issues, update PROGRESS.md, then commit/tag with developer approval. Never flash, commit or push automatically without permission. Group each approved milestone documentation update into one documentation-only commit, preserving existing history.
 
 ## References
 
