@@ -89,3 +89,66 @@ All tests pass. Active BSS clear demonstrated by deliberately poisoning the vari
 
 ## Outcome
 Lesson 1.1.4 passed. Stage 1 C runtime verified on developer's board. Lab 1.1 as a whole is still in progress; Stage 2 and independent build verification remain. Next: Lesson 1.1.5. No SDRAM or integrated handoff tests yet.
+
+## Lab 1.1.5 — Stage 2 implementation (2026-11-30)
+
+Source commit: [15b9632](https://github.com/ddhuy/MiniBoot-Linux/commit/15b963225d187b1e84a82727f19da2937dd3cb8f).
+Committed linker.ld, startup.S, main.c and root Makefile reviewed. Developer build evidence below predates final source alignment change; clean rebuild of committed revision pending in 1.1.6.
+
+### Build issue and resolution
+GNU Arm GCC 13.3.1 link initially failed: "has a LOAD segment with RWX permissions"; --fatal-warnings promoted the warning to an error. All sections share SDRAM; automatic segment generation combined writable and executable sections. Fixed by explicit PHDRS code PT_LOAD FLAGS(5) and data PT_LOAD FLAGS(6), assigning vectors/text/rodata to code and data/BSS to data. Fatal warnings retained. ELF flags describe loader intent, not MPU configuration. Raw BIN does not retain program headers.
+Quiz: ELF permissions vs hardware MPU, C correct. XN instruction fetch, B correct. MPU can reject execution despite successful copying/readback and RX ELF metadata; IACCVIOL may escalate to HardFault. No MPU implementation yet.
+
+### Developer ELF inspection
+```
+Section       Size       VMA       LMA
+.isr_vector   000001ac   d0000000  d0000000
+.text         000000a0   d00001ac  d00001ac
+.rodata       00000004   d000024c  d000024c
+.data         00000004   d0000250  d0000250
+.bss          00000008   d0000254  d0000254 (no stored bytes)
+
+Entry point 0xd00001ad
+Type Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+LOAD 0x001000 0xd0000000 0xd0000000 0x00250 0x00250 R E 0x1000
+LOAD 0x001250 0xd0000250 0xd0000250 0x00004 0x0000c RW  0x1000
+
+text data bss dec hex
+592  4    8   604 25c
+
+d0000000 R __image_start / vector_table
+d00001ac T reset_handler
+d00001ec T main
+d000024c R rodata_test
+d0000250 D data_test / __sdata
+d0000250 A __sidata
+d0000254 D __edata / __image_end
+d0000254 B __sbss / bss_test
+d0000258 B boot_status
+d000025c B __ebss
+d07ff000 A __stack_limit
+d0800000 R __estack
+```
+Both initialized segments have equal VMA/LMA. Second segment has 4 file bytes and 12 runtime bytes. Segment p_offset and p_vaddr are congruent modulo 0x1000, despite second segment not starting on a page boundary; this is valid ELF, not a guarantee of page-level W^X.
+
+### Developer raw binary verification
+```
+# wc -c build/payloads/baremetal/payload.bin
+596 build/payloads/baremetal/payload.bin
+# od -An -tx4 -N8 build/payloads/baremetal/payload.bin
+ d0800000 d00001ad
+# od -An -tx4 -j 0x24c -N8 build/payloads/baremetal/payload.bin
+ cafebabe 87654321
+```
+All checks pass. 596 bytes equals image_end minus image_start; BSS clear is 8 bytes; 4 KiB stack excluded. Expected boot_status 0x600D0002 has not been observed on hardware.
+
+### Final committed source review
+- PHDRS, image bounds, LMA/VMA equality, vector and BSS alignment and stack overlap assertions present.
+- Startup preserves initialized data, sets MSP/VTOR with barriers, clears BSS, calls main, parks on return. Entry assumes privileged Thread mode using MSP.
+- Corrected vector comment and added .balign 512; earlier inspection reported 2**0, so verify final alignment metadata (expected 2**9) after rebuild.
+- Root Makefile: make bootloader, make payloads (plural), make all; independent object lists/linker scripts/MAP files, target-specific include directories and dependency tracking.
+- Nonblocking: local toolchain default, future allocated/orphan sections may require updated image-end and stack checks, MAP files are link side effects (missing MAP alone does not trigger relink).
+- No source edits made by reviewer. No independent compile, flash or hardware execution performed.
+
+### Outcome
+Lesson 1.1.5 passed at artifact level. Lesson 1.1.6 remains: clean-build each target separately and together, confirm independent artifacts and compare BINs, inspect final vector alignment and record results. Lab 1.1 not yet closed. SDRAM/MPU and handoff remain later labs.
