@@ -12,7 +12,7 @@ All ranges use exclusive upper bounds.
 | SRAM2 | 0x2001C000 | 0x20020000 | 16 KiB | Stage 1 |
 | SRAM3 | 0x20020000 | 0x20030000 | 64 KiB | Stage 1 |
 | CCM | 0x10000000 | 0x10010000 | 64 KiB | Unused |
-| External SDRAM | 0xD0000000 | 0xD0800000 | 8 MiB | Proposed Stage 2 |
+| External SDRAM | 0xD0000000 | 0xD0800000 | 8 MiB | Stage 2 linked region |
 
 Flash boundary 0x08020000 separates the first five erase sectors from payload storage under the normal sector layout. Verify erase configuration before programming payloads. SDRAM assumes non-remapped FMC bank 2; initialization and executable MPU Normal memory attributes remain unverified. Do not assume the same mapping for upstream U-Boot/Linux.
 
@@ -40,5 +40,31 @@ Source baseline: 80893617ac11bae1457f23fe2f181ca03a72af0c. Addresses from develo
 
 Flash loadable bytes: 628 (0x274), leaving 130444 bytes in partition. Expected raw BIN size 628 bytes; actual file length not supplied. Static SRAM 12 bytes plus 4096-byte stack budget = 4108 bytes, leaving 192500 bytes. Stack is reserved by symbols/assertion, not an allocated ELF section. No heap. Linker checks current BSS/stack overlap and word alignment; revisit when adding other SRAM sections.
 
-## Proposed Stage 2 layout
-Link .isr_vector, .text, .rodata, .data with VMA=LMA in SDRAM, starting at 0xD0000000; .bss is NOLOAD. Stack top proposed 0xD0800000, stack size to be chosen in Lesson 1.1.5. The raw initialized image can be stored at 0x08020000 independently of its linked LMA. Do not allocate the same SDRAM to loader scratch buffers and live payload state. Actual sections and hardware execution are pending.
+## Stage 2 layout (Lab 1.1.5)
+Committed implementation: 15b963225d187b1e84a82727f19da2937dd3cb8f. Values below are developer-supplied ELF/BIN results from the implementation review, not a fresh build of that commit. Final source adds .balign 512; verify rebuilt alignment metadata in 1.1.6.
+
+| Section | Size (bytes) | VMA | LMA |
+| --- | ---: | --- | --- |
+| .isr_vector | 428 | 0xD0000000 | 0xD0000000 |
+| .text | 160 | 0xD00001AC | 0xD00001AC |
+| .rodata | 4 | 0xD000024C | 0xD000024C |
+| .data | 4 | 0xD0000250 | 0xD0000250 |
+| .bss | 8 | 0xD0000254 | No stored bytes (objdump reports 0xD0000254) |
+
+| Symbol | Address/value |
+| --- | --- |
+| __image_start / vector_table | 0xD0000000 |
+| reset_handler (instruction address) | 0xD00001AC |
+| ELF entry / Thumb reset vector | 0xD00001AD |
+| rodata_test | 0xD000024C |
+| __sidata / __sdata / data_test | 0xD0000250 |
+| __image_end / __edata / __sbss / bss_test | 0xD0000254 |
+| boot_status | 0xD0000258 |
+| __ebss | 0xD000025C |
+| __stack_limit | 0xD07FF000 |
+| __estack | 0xD0800000 |
+| __stack_size | 0x1000 |
+
+Measured BIN size 596 bytes (0x254), equal to __image_end - __image_start for this layout. Static SDRAM 604 bytes plus 4096-byte stack budget = 4700 bytes, leaving 8383908 bytes. No heap. Stack budget is not measured high-water usage. BSS and stack excluded from BIN. RX segment contains 592 file/memory bytes, RW segment 4 file bytes and 12 memory bytes. These permissions are ELF metadata, not hardware protection.
+
+Persistent storage provisionally starts at 0x08020000, independent of linked LMA. Do not overlap loader scratch buffers and live payload state. Revisit image end and stack overlap checks if additional allocated sections are introduced. SDRAM initialization, executable mapping and actual hardware execution remain pending.
