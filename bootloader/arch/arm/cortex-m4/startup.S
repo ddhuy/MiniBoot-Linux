@@ -10,6 +10,7 @@
  *   word 0 -> initial MSP, word 1 -> reset handler.
  */
     .section .isr_vector, "a", %progbits
+    .balign 512
     .global vector_table
 vector_table:
     .word   __estack
