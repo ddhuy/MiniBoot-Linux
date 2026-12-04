@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <clock.h>
 
 
 /* Expected in .data */
@@ -9,6 +10,8 @@ volatile uint32_t bss_test;
 const uint32_t rodata_test = 0xABCDEF12;
 /* Expected in .bss */
 volatile uint32_t boot_status;
+/*  */
+volatile int clock_status;
 
 
 /**
@@ -32,6 +35,14 @@ int main (void)
     else
     {
         boot_status = 0x600D600DU;
+    }
+
+
+    clock_status = clock_init();
+
+    if (clock_status)
+    {
+        while (1) ;
     }
 
     /* Main loop */

@@ -36,6 +36,7 @@ INCLUDES = -I ./ -I $(BIN_DIR)/include
 # Bootloader
 #
 SRCS := arch/arm/$(ARCH)/startup.S
+SRCS += board/$(BOARD)/clock.c
 SRCS += common/main.c
 
 LDS  := board/$(BOARD)/linker.ld
