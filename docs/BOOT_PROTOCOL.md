@@ -19,3 +19,7 @@ PHDRS code FLAGS(5) and data FLAGS(6) remove the ELF RWX segment warning while r
 
 ## Future U-Boot and Linux contracts
 Separate protocols will be derived from pinned upstream startup code and image formats. Do not assume vector-table entry or identical SDRAM mapping. Loading at linked address differs from relocation; relocation records identify selective fixups. CRC32 detects corruption, not authenticity.
+
+## Stage 1 clock contract (Lab 1.2.2)
+
+After C runtime initialization, main runs runtime checks and calls clock_init once. On error, main parks for debugging; on success, nominal 168 MHz SYSCLK/HCLK, 42 MHz PCLK1 and 84 MHz PCLK2 are published. HSI and main PLL remain enabled, Scale 1 ready, Flash latency 5 WS and ART features enabled. No actual Stage 2 handoff yet; inherited clock state must be documented and checked when implementing it. Physical frequency and failure paths remain unmeasured/untested.

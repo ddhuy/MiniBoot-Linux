@@ -175,3 +175,7 @@ Final status: source review complete with R01 open; no independent compile or ha
 ### R01/R02 correction (2026-11-30)
 Source fix: [38c1661](https://github.com/ddhuy/MiniBoot-Linux/commit/38c16614fb8745a276beec0414ea4c9b2930a168).
 At developer request, changed only payloads/baremetal/Makefile: TARGET now equals $(BUILD_DIR)/payloads/baremetal/payload, and the clean rule removes only $(BUILD_DIR)/payloads/baremetal rather than also deleting a wildcard of sibling files. R01 and R02 are resolved in source; actual build and clean isolation tests remain pending. A project-wide clean is recommended once when migrating to remove stale old-layout artifacts (check BUILD_DIR first). No firmware instructions, linker scripts or compiler flags changed. Earlier review findings above are historical. Remaining low-priority findings are unchanged. Final developer build, checksum and ELF evidence still required before closing Lab 1.1.6. No independent compilation, deletion of local artifacts or hardware execution performed.
+
+## Lab 1.1.6 closure (recorded 2026-12-03)
+
+Developer subsequently confirmed final independent build verification passed. Lab 1.1 is complete at build/artifact level; raw final build/checksum/ELF alignment logs were not supplied, so no new exact sizes or hashes are claimed. Earlier pending-status entries are historical. Stage 2 hardware execution remains deferred to later labs.

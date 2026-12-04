@@ -1,10 +1,10 @@
 # MiniBoot-Linux — Progress
 
-Last updated: 2026-11-30
+Last updated: 2026-12-03
 
-Current lab: **Lab 1.1 — in progress; Lesson 1.1.6 in progress (build refactor reviewed and corrected; verification pending)**
+Current lab: **Lab 1.2 — in progress; 1.2.1 and 1.2.2 complete; 1.2.3.1 theory passed; next 1.2.3.2**
 
-Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 0 / 32 (excluding Lab 0).
+Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 1 / 32 (excluding Lab 0).
 
 ## Lab 0 checklist — completed 2026-11-25
 
@@ -34,15 +34,27 @@ Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 0 / 32 (exc
 - [x] 1.1.3 Storage, VMA/LMA (quiz C; pointer relocation follow-up B correct).
 - [x] 1.1.4 Stage 1 linker/startup, build, source review and developer hardware verification.
 - [x] 1.1.5 Stage 2 linker/startup, source review, ELF and raw BIN verification (developer); PHDRS/MPU quiz C and XN quiz B correct. Source commit 15b963225d187b1e84a82727f19da2937dd3cb8f. Hardware execution deferred.
-- [ ] 1.1.6 Independent compilation and verification. Recursive component Makefiles reviewed at b34e92ad73aef6c54a9784971972c0918e3aea78. Payload artifact path regression and clean wildcard corrected in 38c16614fb8745a276beec0414ea4c9b2930a168; final build/checksum/ELF evidence pending. Developer reports creating tag lab-1.1.5; tag not independently verified.
+- [x] 1.1.6 Independent compilation and verification (developer-confirmed completion; raw build/checksum/alignment logs not supplied). Recursive component Makefiles reviewed at b34e92ad73aef6c54a9784971972c0918e3aea78. Payload artifact path regression and clean wildcard corrected in 38c16614fb8745a276beec0414ea4c9b2930a168; developer confirmed final verification; detailed logs not supplied. Developer reports creating tag lab-1.1.5; tag not independently verified.
 
 See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
+
+## Lab 1.2 lesson progress
+
+- [x] 1.2.1 System clock architecture.
+- [x] 1.2.2 System clock implementation (all seven sublessons; source reviewed at c76d1b9cb6ca05459b4d8f693d5925ba54a3a709; developer GDB registers and runtime checks passed).
+- [ ] 1.2.3 SDRAM architecture and FMC: 1.2.3.1 SRAM versus DRAM theory and quiz passed; 1.2.3.2–1.2.3.7 pending.
+- [ ] 1.2.4 SDRAM driver implementation.
+- [ ] 1.2.5 SDRAM data/address/capacity verification.
+- [ ] 1.2.6 MPU executable Normal memory configuration.
+- [ ] 1.2.7 Execute a small function from SDRAM.
+
+See [requirements](labs/lab02/README.md) and [evidence](labs/lab02/NOTES.md).
 
 ## Phase status
 
 | Phase | Completed | Status |
 | --- | --- | --- |
-| 1 — Custom bootloader | 0/4 | In progress (Lab 1.1, 5/6 lessons) |
+| 1 — Custom bootloader | 1/4 | In progress (Lab 1.2, 2/7 lessons complete) |
 | 2 — U-Boot startup | 0/4 | Not started |
 | 3 — Global Data | 0/5 | Not started |
 | 4 — Relocation | 0/5 | Not started |
@@ -67,7 +79,7 @@ See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
 
 ## Open setup notes
 
-- Stage 1 and Stage 2 startup/linker/runtime tests and root Makefile implemented. Other components remain scaffolding.
+- Stage 1 and Stage 2 startup/linker tests and root Makefile implemented. Stage 1 clock initialization verified on board; SDRAM, MPU and handoff remain pending. Stage 2 runtime not yet executed.
 - third_party directories contain placeholders; actual submodules will be added at the relevant labs.
 - docs/labs/lab01/ and lab02/ are tracked; add notes as labs proceed.
 - build/ is the agreed output directory and is ignored by Git.
@@ -76,7 +88,7 @@ See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
 
 ## Next lab
 
-Lesson 1.1.6 — Payload TARGET and clean rule corrected; clean-build each component separately and together (including parallel build), verify ELF/BIN/MAP isolation, compare pre/post-refactor and standalone/combined BIN checksums, test incremental dependency isolation inside component directories, and confirm final Stage 2 vector alignment metadata. Integrated SDRAM setup and handoff follow in later labs.
+Lesson 1.2.3.2 — SDRAM rows, columns and banks. Continue theory before FMC register implementation. Confirm physical SDRAM part and speed grade before selecting timings. No SDRAM access or execution claimed yet.
 
 ## Record format for subsequent labs
 

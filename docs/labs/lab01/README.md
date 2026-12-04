@@ -11,7 +11,7 @@ Understand independent linking, physical storage vs LMA vs VMA, Flash/SRAM/SDRAM
 | 1.1.3 | Storage address, VMA and LMA | Complete |
 | 1.1.4 | Stage 1 linker script and startup | Complete |
 | 1.1.5 | Stage 2 linker script and startup | Complete (artifact verified) |
-| 1.1.6 | Independent compilation and verification | In progress (refactor corrected; verification pending) |
+| 1.1.6 | Independent compilation and verification | Complete (developer-confirmed verification) |
 
 ## Stage 1 requirements (met)
 - Flash XIP from 0x08000000, partition 128 KiB; internal SRAM 192 KiB.
@@ -53,10 +53,10 @@ od -An -tx4 -j 0x24c -N8 build/payloads/baremetal/payload.bin
 ```
 Offsets are specific to the inspected build; rederive if layout changes. Do not flash or execute Stage 2 yet.
 
-## Remaining work
-Lesson 1.1.6: recursive build refactor reviewed at b34e92a. Payload TARGET restored to $(BUILD_DIR)/payloads/baremetal/payload and broad clean wildcard removed in 38c1661. Each component owns its output directory; final verification below remains pending.
+## Build verification record
+Lesson 1.1.6: recursive build refactor reviewed at b34e92a. Payload TARGET restored to $(BUILD_DIR)/payloads/baremetal/payload and broad clean wildcard removed in 38c1661. Each component owns its output directory; developer confirmed final verification; raw logs not supplied.
 
-### Verification checklist (pending final evidence)
+### Verification checklist (historical; developer confirmed completion, raw logs not supplied)
 - Clean-build root targets `make bootloader` and `make payload` separately, then `make all` and `make -j8 all` from clean states.
 - Verify standalone builds with `make -C bootloader` and `make -C payloads/baremetal`; check that component clean targets leave the other component untouched.
 - Compare raw BIN SHA-256 before/after refactor (if baseline recorded) and independent/combined builds; record measured sizes and artifact paths.

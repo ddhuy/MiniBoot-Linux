@@ -68,3 +68,7 @@ Committed implementation: 15b963225d187b1e84a82727f19da2937dd3cb8f. Values below
 Measured BIN size 596 bytes (0x254), equal to __image_end - __image_start for this layout. Static SDRAM 604 bytes plus 4096-byte stack budget = 4700 bytes, leaving 8383908 bytes. No heap. Stack budget is not measured high-water usage. BSS and stack excluded from BIN. RX segment contains 592 file/memory bytes, RW segment 4 file bytes and 12 memory bytes. These permissions are ELF metadata, not hardware protection.
 
 Persistent storage provisionally starts at 0x08020000, independent of linked LMA. Do not overlap loader scratch buffers and live payload state. Revisit image end and stack overlap checks if additional allocated sections are introduced. SDRAM initialization, executable mapping and actual hardware execution remain pending.
+
+## Clock driver additions (Lab 1.2.2)
+
+The private clock_rates object contains four uint32_t values (16 bytes); global volatile int clock_status adds a diagnostic object in Stage 1 SRAM. Both are zero-initialized static-duration objects. The historical Lab 1.1.4 ELF sizes/addresses above do not describe the current firmware. Current ELF/MAP sizes and stack high-water usage have not been supplied; inspect them before making new capacity claims. No partition boundaries changed.
