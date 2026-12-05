@@ -17,7 +17,11 @@ struct rcc_regs {
     volatile uint32_t CFGR;     /* 0x08: clock selection and prescalers */
     volatile uint32_t CIR;      /* 0x0C: clock interrupts */
 
-    uint32_t _unused[12];       /* 0x10 - 0x3C */
+    uint32_t _unused0[8];       /* 0x10 - 0x2C: unmodeled registers */
+    volatile uint32_t AHB1ENR;  /* 0x30 */
+    volatile uint32_t AHB2ENR;  /* 0x34 */
+    volatile uint32_t AHB3ENR;  /* 0x38 */
+    uint32_t _unused1;          /* 0x3C */
 
     volatile uint32_t APB1ENR;  /* 0x40 */
 
@@ -105,6 +109,10 @@ struct rcc_regs {
 #define RCC_CFGR_PPRE2_DIV4  (5U << 13)
 #define RCC_CFGR_PPRE2_DIV8  (6U << 13)
 
+/* AHB peripheral gates */
+#define RCC_AHB1ENR_GPIOEN(port) (1U << (port)) /* port A=0 ... K=10 */
+#define RCC_AHB3ENR_FMCEN       (1U << 0)
+
 /* APB1 */
 #define RCC_APB1ENR_PWREN (1U << 28)
 
@@ -112,6 +120,9 @@ _Static_assert(offsetof(struct rcc_regs, CR) == 0x00, "RCC CR offset");
 _Static_assert(offsetof(struct rcc_regs, PLLCFGR) == 0x04, "RCC PLLCFGR offset");
 _Static_assert(offsetof(struct rcc_regs, CFGR) == 0x08, "RCC CFGR offset");
 _Static_assert(offsetof(struct rcc_regs, CIR) == 0x0C, "RCC CIR offset");
+_Static_assert(offsetof(struct rcc_regs, AHB1ENR) == 0x30, "RCC AHB1ENR offset");
+_Static_assert(offsetof(struct rcc_regs, AHB2ENR) == 0x34, "RCC AHB2ENR offset");
+_Static_assert(offsetof(struct rcc_regs, AHB3ENR) == 0x38, "RCC AHB3ENR offset");
 _Static_assert(offsetof(struct rcc_regs, APB1ENR) == 0x40, "RCC APB1ENR offset");
 _Static_assert(sizeof(struct rcc_regs) == 0x44, "RCC prefix size");
 
