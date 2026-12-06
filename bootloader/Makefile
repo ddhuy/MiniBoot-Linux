@@ -36,11 +36,13 @@ INCLUDES = -I ./ -I $(BIN_DIR)/include
 # Bootloader
 #
 SRCS := arch/arm/$(ARCH)/startup.S
-SRCS += board/$(BOARD)/clock.c
-SRCS += common/main.c
-SRCS += board/$(BOARD)/memory.c
-SRCS += drivers/gpio/gpio.c drivers/sdram/sdram.c
+
 SRCS += arch/arm/$(ARCH)/mpu.c
+SRCS += board/$(BOARD)/clock.c
+SRCS += board/$(BOARD)/memory.c
+SRCS += common/main.c
+SRCS += drivers/gpio/gpio.c drivers/sdram/sdram.c
+SRCS += lib/crc32.c
 
 LDS  := board/$(BOARD)/linker.ld
 

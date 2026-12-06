@@ -42,13 +42,22 @@ OBJS := $(patsubst %,$(BUILD_DIR)/payloads/baremetal/%.o,$(basename $(SRCS)))
 
 
 #
-.PHONY: all clean
+.PHONY: all clean image
 
 all: $(TARGET).bin
 
 clean:
 	@rm -rf -- "$(BUILD_DIR)/payloads/baremetal"
 	@echo "==== Cleaned Bare-Metal App!"
+
+image:
+	$(PYTHON) $(ROOT_DIR)/tools/mkimage.py \
+		$(TARGET).bin \
+		$(TARGET).img \
+		--magic 0x3149424D \
+		--version 1 \
+		--type 1 \
+		--load-address 0xD0000000
 
 $(TARGET).bin: $(TARGET).elf
 	@echo "==== $@"

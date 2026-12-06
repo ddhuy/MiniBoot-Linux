@@ -17,7 +17,7 @@ export ARCH SOC BOARD
 PAYLOAD ?= baremetal
 
 # 
-.PHONY: all bootloader flash_bl payload clean
+.PHONY: all bootloader flash_bl image payload clean
 
 all: bootloader payload
 
@@ -29,6 +29,9 @@ flash_bl:
 
 payload:
 	$(MAKE) -C payloads/$(PAYLOAD)
+
+image:
+	$(MAKE) -C payloads/$(PAYLOAD) image
 
 clean:
 	@rm -rf -- "$(BUILD_DIR)"

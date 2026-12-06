@@ -1,7 +1,8 @@
-#include <stdint.h>
 #include <clock.h>
+#include <image.h>
 #include <memory.h>
 #include <mpu.h>
+#include <stdint.h>
 
 #define INIT_NOT_RUN (-100)
 
