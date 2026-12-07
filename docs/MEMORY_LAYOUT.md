@@ -14,7 +14,7 @@ All ranges use exclusive upper bounds.
 | CCM | 0x10000000 | 0x10010000 | 64 KiB | Unused |
 | External SDRAM | 0xD0000000 | 0xD0800000 | 8 MiB | Stage 2 linked region |
 
-Flash boundary 0x08020000 separates the first five erase sectors from payload storage under the normal sector layout. Verify erase configuration before programming payloads. SDRAM assumes non-remapped FMC bank 2; initialization and executable MPU Normal memory attributes remain unverified. Do not assume the same mapping for upstream U-Boot/Linux.
+Flash boundary 0x08020000 separates the first five erase sectors from payload storage under the normal sector layout. Verify erase configuration before programming payloads. SDRAM assumes non-remapped FMC bank 2; initialization and executable MPU Normal memory attributes verified in Lab 1.2. Do not assume the same mapping for upstream U-Boot/Linux.
 
 ## Actual Stage 1 ELF (Lab 1.1.4)
 Source baseline: 80893617ac11bae1457f23fe2f181ca03a72af0c. Addresses from developer-provided objdump/nm/readelf output.
@@ -67,8 +67,12 @@ Committed implementation: 15b963225d187b1e84a82727f19da2937dd3cb8f. Values below
 
 Measured BIN size 596 bytes (0x254), equal to __image_end - __image_start for this layout. Static SDRAM 604 bytes plus 4096-byte stack budget = 4700 bytes, leaving 8383908 bytes. No heap. Stack budget is not measured high-water usage. BSS and stack excluded from BIN. RX segment contains 592 file/memory bytes, RW segment 4 file bytes and 12 memory bytes. These permissions are ELF metadata, not hardware protection.
 
-Persistent storage provisionally starts at 0x08020000, independent of linked LMA. Do not overlap loader scratch buffers and live payload state. Revisit image end and stack overlap checks if additional allocated sections are introduced. SDRAM initialization, executable mapping and actual hardware execution remain pending.
+Persistent storage provisionally starts at 0x08020000, independent of linked LMA. Do not overlap loader scratch buffers and live payload state. Revisit image end and stack overlap checks if additional allocated sections are introduced. SDRAM initialization and executable mapping verified; returning function execution verified, independent Stage 2 runtime execution remains pending.
 
 ## Clock driver additions (Lab 1.2.2)
 
 The private clock_rates object contains four uint32_t values (16 bytes); global volatile int clock_status adds a diagnostic object in Stage 1 SRAM. Both are zero-initialized static-duration objects. The historical Lab 1.1.4 ELF sizes/addresses above do not describe the current firmware. Current ELF/MAP sizes and stack high-water usage have not been supplied; inspect them before making new capacity claims. No partition boundaries changed.
+
+## Lab 1.3 packaged storage
+
+Header [0x08020000,0x08020020); payload starts at 0x08020020. Source partition capacity 0x001E0000 (1920 KiB); maximum raw stored payload 0x001DFFE0 = 1,966,048 bytes, before any stricter runtime restrictions. SDRAM capacity 8 MiB does not increase source capacity. Reference 596-byte payload ends at 0x08020274 in Flash and 0xD0000254 in SDRAM. Current developer implementation packages only; earlier reference loader hardware test is not current implementation evidence. See lab03 notes.

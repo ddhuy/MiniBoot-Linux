@@ -31,6 +31,12 @@ Review repository structure, AGENTS.md, documentation, Git access and local tool
 
 1.2.1 clock architecture; 1.2.2 clock implementation (RCC, PWR, Flash, PLL, integration); 1.2.3 SDRAM/FMC theory (SRAM vs DRAM, rows/columns/banks, commands, timing, refresh, FMC mapping, initialization sequence); 1.2.4 SDRAM driver; 1.2.5 memory tests; 1.2.6 MPU; 1.2.7 tiny SDRAM execution test. See [Lab 1.2](labs/lab02/README.md).
 
+Lab 1.2 completed by accelerated port and hardware verification; remaining SDRAM theory deferred. Original mentoring resumes at Lab 1.3, with CRC32 mathematical derivation accelerated only.
+
+### Lab 1.3 breakdown
+
+1.3.1 Raw BIN vs image; 1.3.2 header design; 1.3.3 CRC32 library and verification; 1.3.4 packaging tool; 1.3.5 validation (architecture, header, bounds/overflow, payload CRC, vectors/entry/MSP, validated metadata, negative tests); 1.3.6 loader; 1.3.7 integration. See [Lab 1.3](labs/lab03/README.md).
+
 Milestone: MiniBoot loads and executes a bare-metal payload from SDRAM.
 
 ## Phase 2 — Real U-Boot startup

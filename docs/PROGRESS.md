@@ -1,10 +1,10 @@
 # MiniBoot-Linux — Progress
 
-Last updated: 2026-12-03
+Last updated: 2026-12-06
 
-Current lab: **Lab 1.2 — in progress; 1.2.1 and 1.2.2 complete; 1.2.3.1 theory passed; next 1.2.3.2**
+Current lab: **Lab 1.3 — lessons 1.3.1–1.3.4 complete (packaging build dependency follow-up open); 1.3.5.1 theory passed; next 1.3.5.2**
 
-Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 1 / 32 (excluding Lab 0).
+Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 2 / 32 (excluding Lab 0).
 
 ## Lab 0 checklist — completed 2026-11-25
 
@@ -42,19 +42,32 @@ See [requirements](labs/lab01/README.md) and [evidence](labs/lab01/NOTES.md).
 
 - [x] 1.2.1 System clock architecture.
 - [x] 1.2.2 System clock implementation (all seven sublessons; source reviewed at c76d1b9cb6ca05459b4d8f693d5925ba54a3a709; developer GDB registers and runtime checks passed).
-- [ ] 1.2.3 SDRAM architecture and FMC: 1.2.3.1 SRAM versus DRAM theory and quiz passed; 1.2.3.2–1.2.3.7 pending.
-- [ ] 1.2.4 SDRAM driver implementation.
-- [ ] 1.2.5 SDRAM data/address/capacity verification.
-- [ ] 1.2.6 MPU executable Normal memory configuration.
-- [ ] 1.2.7 Execute a small function from SDRAM.
+- [x] 1.2.3 SDRAM/FMC: accelerated; SRAM vs DRAM quiz passed, remaining theory deferred.
+- [x] 1.2.4 SDRAM driver port.
+- [x] 1.2.5 Data/address/byte-lane/full 8 MiB and retention tests (reference patch hardware evidence).
+- [x] 1.2.6 MPU executable Normal memory.
+- [x] 1.2.7 Returning Thumb function in SDRAM (42).
+- [x] Simplified Lab 1.2-only integration verified by developer; source 107bb9e2b7eb3053fd02013aeb4090e65e649139. Temporary checkpoint tests removed from normal boot.
 
 See [requirements](labs/lab02/README.md) and [evidence](labs/lab02/NOTES.md).
+
+## Lab 1.3 lesson progress
+
+- [x] 1.3.1 Raw binary versus packaged image (quiz B; storage/load/entry distinction clarified).
+- [x] 1.3.2 Image header design (quiz B; source reviewed, CRC coverage and unsigned magic documented).
+- [x] 1.3.3 CRC32 library (theory accelerated; developer reports host tests and build passed).
+- [x] 1.3.4 Image packaging tool (developer reports tests passed; committed source reviewed at 442c2627f8572f350f5a85bab249b233e832952b). Open R01: image target lacks BIN prerequisite.
+- [ ] 1.3.5 Image validation: 1.3.5.1 quiz B passed; next 1.3.5.2 header validation.
+- [ ] 1.3.6 Image loader.
+- [ ] 1.3.7 Integration and verification.
+
+See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). Previous combined reference patch passed positive hardware loading tests but is not the developer's current loader implementation.
 
 ## Phase status
 
 | Phase | Completed | Status |
 | --- | --- | --- |
-| 1 — Custom bootloader | 1/4 | In progress (Lab 1.2, 2/7 lessons complete) |
+| 1 — Custom bootloader | 2/4 | In progress (Lab 1.3, 4/7 lessons complete) |
 | 2 — U-Boot startup | 0/4 | Not started |
 | 3 — Global Data | 0/5 | Not started |
 | 4 — Relocation | 0/5 | Not started |
@@ -79,7 +92,7 @@ See [requirements](labs/lab02/README.md) and [evidence](labs/lab02/NOTES.md).
 
 ## Open setup notes
 
-- Stage 1 and Stage 2 startup/linker tests and root Makefile implemented. Stage 1 clock initialization verified on board; SDRAM, MPU and handoff remain pending. Stage 2 runtime not yet executed.
+- Stage 1 and Stage 2 startup/linker tests and root Makefile implemented. Stage 1 clock, SDRAM and MPU verified on board; developer image validation/loading and handoff remain pending. Stage 2 runtime not yet executed.
 - third_party directories contain placeholders; actual submodules will be added at the relevant labs.
 - docs/labs/lab01/ and lab02/ are tracked; add notes as labs proceed.
 - build/ is the agreed output directory and is ignored by Git.
@@ -88,7 +101,7 @@ See [requirements](labs/lab02/README.md) and [evidence](labs/lab02/NOTES.md).
 
 ## Next lab
 
-Lesson 1.2.3.2 — SDRAM rows, columns and banks. Continue theory before FMC register implementation. Confirm physical SDRAM part and speed grade before selecting timings. No SDRAM access or execution claimed yet.
+Lesson 1.3.5.2 — Header validation. Address packaging dependency R01; introduce bounded buffer-based validation and error codes. Continue original mentoring approach; no full implementation unless explicitly requested.
 
 ## Record format for subsequent labs
 
