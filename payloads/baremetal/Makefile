@@ -50,7 +50,7 @@ clean:
 	@rm -rf -- "$(BUILD_DIR)/payloads/baremetal"
 	@echo "==== Cleaned Bare-Metal App!"
 
-image:
+image: $(TARGET).bin
 	$(PYTHON) $(ROOT_DIR)/tools/mkimage.py \
 		$(TARGET).bin \
 		$(TARGET).img \

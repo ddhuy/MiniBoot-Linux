@@ -19,7 +19,7 @@ PAYLOAD ?= baremetal
 # 
 .PHONY: all bootloader flash_bl image payload clean
 
-all: bootloader payload
+all: bootloader payload image
 
 bootloader:
 	$(MAKE) -C bootloader

@@ -23,6 +23,7 @@ CPU_FLAGS := -mcpu=cortex-m4 -mthumb -mfloat-abi=soft
 
 CFLAGS   = $(CPU_FLAGS) -O0 -g3 \
 			-Wall -Wextra -Wmissing-prototypes \
+			-Wpedantic -Wpointer-arith -Wcast-qual -Wconversion \
 			-ffreestanding -fno-builtin -ffunction-sections -fdata-sections \
 			-MMD -MP
 
@@ -41,6 +42,7 @@ SRCS += arch/arm/$(ARCH)/mpu.c
 SRCS += board/$(BOARD)/clock.c
 SRCS += board/$(BOARD)/memory.c
 SRCS += common/main.c
+SRCS += common/image.c
 SRCS += drivers/gpio/gpio.c drivers/sdram/sdram.c
 SRCS += lib/crc32.c
 
