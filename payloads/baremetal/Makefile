@@ -42,7 +42,8 @@ OBJS := $(patsubst %,$(BUILD_DIR)/payloads/baremetal/%.o,$(basename $(SRCS)))
 
 
 #
-.PHONY: all clean image
+.PHONY: all clean image flash
+.DELETE_ON_ERROR:
 
 all: $(TARGET).bin
 
@@ -50,10 +51,12 @@ clean:
 	@rm -rf -- "$(BUILD_DIR)/payloads/baremetal"
 	@echo "==== Cleaned Bare-Metal App!"
 
-image: $(TARGET).bin
+image: $(TARGET).img
+
+$(TARGET).img: $(TARGET).bin $(ROOT_DIR)/tools/mkimage.py Makefile
 	$(PYTHON) $(ROOT_DIR)/tools/mkimage.py \
-		$(TARGET).bin \
-		$(TARGET).img \
+		$< \
+		$@ \
 		--magic 0x3149424D \
 		--version 1 \
 		--type 1 \

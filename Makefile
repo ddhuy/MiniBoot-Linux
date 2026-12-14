@@ -17,24 +17,27 @@ export ARCH SOC BOARD
 PAYLOAD ?= baremetal
 
 # 
-.PHONY: all bootloader flash_bl image payload clean
+.PHONY: all bootloader flash_bl image payload flash_pl test clean
 
-all: bootloader payload image
+all: bootloader image
 
 bootloader:
 	$(MAKE) -C bootloader
 
-flash_bl:
+flash_bl: bootloader
 	$(MAKE) -C bootloader flash
 
 payload:
 	$(MAKE) -C payloads/$(PAYLOAD)
 
-image:
+image: payload
 	$(MAKE) -C payloads/$(PAYLOAD) image
 
-flash_pl:
+flash_pl: image
 	$(MAKE) -C payloads/$(PAYLOAD) flash
+
+test:
+	$(MAKE) -C tests test
 
 clean:
 	@rm -rf -- "$(BUILD_DIR)"

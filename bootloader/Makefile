@@ -54,7 +54,7 @@ OBJS := $(patsubst %,$(BUILD_DIR)/bootloader/%.o,$(basename $(SRCS)))
 
 
 #
-.PHONY: all flash_bl clean
+.PHONY: all flash clean
 
 all: $(TARGET).bin
 
