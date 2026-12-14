@@ -7,7 +7,7 @@ All ranges use exclusive upper bounds.
 | Region | Start | End | Size | Owner |
 | --- | --- | --- | --- | --- |
 | Stage 1 Flash | 0x08000000 | 0x08020000 | 128 KiB | MiniBoot |
-| Payload storage | 0x08020000 | 0x08200000 | 1920 KiB | Future loader |
+| Payload storage | 0x08020000 | 0x08200000 | 1920 KiB | Packaged image |
 | SRAM1 | 0x20000000 | 0x2001C000 | 112 KiB | Stage 1 |
 | SRAM2 | 0x2001C000 | 0x20020000 | 16 KiB | Stage 1 |
 | SRAM3 | 0x20020000 | 0x20030000 | 64 KiB | Stage 1 |
@@ -75,4 +75,4 @@ The private clock_rates object contains four uint32_t values (16 bytes); global 
 
 ## Lab 1.3 packaged storage
 
-Header [0x08020000,0x08020020); payload starts at 0x08020020. Source partition capacity 0x001E0000 (1920 KiB); maximum raw stored payload 0x001DFFE0 = 1,966,048 bytes, before any stricter runtime restrictions. SDRAM capacity 8 MiB does not increase source capacity. Reference 596-byte payload ends at 0x08020274 in Flash and 0xD0000254 in SDRAM. Current developer implementation packages only; earlier reference loader hardware test is not current implementation evidence. See lab03 notes.
+Header [0x08020000,0x08020020); payload starts at 0x08020020. Source partition capacity 0x001E0000 (1920 KiB); maximum raw stored payload 0x001DFFE0 = 1,966,048 bytes, before any stricter runtime restrictions. SDRAM capacity 8 MiB does not increase source capacity. Reference 596-byte payload ends at 0x08020274 in Flash and 0xD0000254 in SDRAM. Developer loader now verified: 596-byte Flash and SDRAM dumps are identical, CRC32 0x28397C51. Raw SDRAM maximum is 0x007FF000 (8,384,512 bytes), leaving [0xD07FF000,0xD0800000) for the Stage 2 stack. Source capacity is the tighter limit. Stage 2 BSS remains a linker constraint. Current Stage 1 ELF size/stack high-water unmeasured. See lab03 notes.

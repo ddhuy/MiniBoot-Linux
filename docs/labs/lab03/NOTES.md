@@ -19,3 +19,25 @@ Earlier combined patch checkpoint 3: boot_status=0x600D600D, all init/memory/MPU
 ## 1.3.5.1 — Validation architecture (passed 2026-12-06)
 
 Quiz B: bounds before variable-length CRC/copy even if header CRC passes. Bonus 1 reusable buffer-based API; correct storage base 0x08020000. Bonus 2 CRC detects corruption, not semantic correctness/authenticity. Bonus 3 validator read-only with respect to destination, loader copies. Bonus 4 explained: 4 MiB fits SDRAM but exceeds 1920 KiB Flash partition; maximum stored payload 0x001DFFE0 (1,966,048 bytes). Next 1.3.5.2 header validation. No validator implementation reviewed yet.
+
+
+## Lab 1.3 closure — 2026-12-13
+
+Reviewed committed validator [4b55190](https://github.com/ddhuy/MiniBoot-Linux/commit/4b55190fe727590aa4c28c28f2caf0557f185694) via current source and loader [e913ce4](https://github.com/ddhuy/MiniBoot-Linux/commit/e913ce440ce981572053a3bc3ec150820e38c578). Verified tags lab-1.3.5 -> 4b55190fe727590aa4c28c28f2caf0557f185694; lab-1.3 and lab-1.3.7 -> e913ce440ce981572053a3bc3ec150820e38c578. All source tags unchanged.
+
+Validator uses bounded local header copy, magic/version/header CRC/type/size/source and destination checks, payload CRC, minimum vector size, exact MSP, Thumb and entry agreement/range checks, then publishes image_info. Loader consumes validated metadata, checks arguments, fixed destination, size and overlap, copies payload with mb_memcpy, executes mb_dsb and verifies destination CRC. Internal loading core now has external linkage, a size_t capacity and NULL checks. barrier.h uses ARMv7E-M DSB with memory clobber and explicit MB_HOST_TEST compiler-only fallback. main.c checks each result, retains error domains and parks without handoff. Previous loader R01–R03 and R05 resolved; duplicate size check retained intentionally. Packaging R01 resolved for child image target. Vector alignment compile-time assertions present.
+
+### Developer's own hardware evidence (not reference patch)
+
+Validation-only run: image_status=0, type=1, source=0x08020020, size=596, load=0xD0000000, entry=0xD00001AD, initial_msp=0xD0800000, payload CRC=0x0614FF2B, header CRC=0xF7229B23. Later loader run used a different valid payload CRC=0x28397C51, header CRC=0xEC2F2922. loader_status=0; first eight payload words match source and SDRAM. PC=0x08000620 (park+4), MSP=0x2002FFF4, VTOR=0x08000000, CONTROL=0. No Stage 2 execution.
+
+Independent developer Python check: both dump sizes 596, byte equality assertion passed, both zlib CRC32 values 0x28397C51, SHA256 b61c4303d057d3dd0e9dbeb9f1d8f57b3adc1dfb2fa26109ef8413fa7997f840; PASS: Complete payload verification. Positive hardware acceptance complete. Exact firmware build hash was not captured on target; evidence is developer-reported, not a new reviewer-run test.
+
+### Final committed-source review and follow-ups
+
+- Medium: tests/test_image.c still calls the old two-argument image_validate API; current header requires three arguments. Its valid and unaligned positive cases also contain only a 32-byte header declaring a 596-byte payload, so updating arguments alone is insufficient. Replace with complete fixtures and check metadata publication/failure preservation. No tracked test_mem.c or test_loader.c in reviewed tree. Full local host regression remains open.
+- Medium: payload flash target depends on $(TARGET).img but no rule produces that file by name (only phony image target). Clean make flash_pl can fail and existing IMG may be stale. Model IMG as actual target depending on BIN and mkimage.py; image and flash depend on IMG. Root all currently launches separate recursive payload and image builds, which can race under make -j; serialize or share dependencies. Mark flash_pl and component flash targets phony (low).
+- Low: document internal image_load_into preconditions (readable stable source, actual destination capacity, metadata disjoint from destination); current public wrapper contract covers normal use. No requirement to duplicate all validator checks.
+- Negative hardware tests remain open: invalid source -> image_status=-11, loader_status=-100; injected SDRAM corruption before CRC -> image_status=0, loader_status=-5; restore valid image and verify. Complete host sanitizer suite and fresh full firmware build not independently verified in this review. No production source changes made.
+
+Lab 1.3 development and positive hardware milestone closed; not a claim of complete regression qualification. Next Lab 1.4.1. Confirm VTOR at 0xD0000000 and controlled exception dispatch before depending on external vector ownership.

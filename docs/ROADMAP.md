@@ -37,6 +37,12 @@ Lab 1.2 completed by accelerated port and hardware verification; remaining SDRAM
 
 1.3.1 Raw BIN vs image; 1.3.2 header design; 1.3.3 CRC32 library and verification; 1.3.4 packaging tool; 1.3.5 validation (architecture, header, bounds/overflow, payload CRC, vectors/entry/MSP, validated metadata, negative tests); 1.3.6 loader; 1.3.7 integration. See [Lab 1.3](labs/lab03/README.md).
 
+Lab 1.3 development milestone completed; positive hardware validation and loading verified. Full regression remains open; see [Lab 1.3 notes](labs/lab03/NOTES.md).
+
+### Lab 1.4 breakdown (planned)
+
+1.4.1 hardware reset vs software handoff; 1.4.2 Thread/Handler mode and privilege; 1.4.3 MSP/PSP/CONTROL; 1.4.4 PRIMASK/BASEPRI/FAULTMASK; 1.4.5 SysTick/NVIC/pending interrupts; 1.4.6 VTOR and exception ownership; 1.4.7 assembly trampoline; 1.4.8 Stage 2 runtime initialization; 1.4.9 implementation and hardware verification. Verify external SDRAM VTOR readback and controlled exception dispatch on target. See [Lab 1.4](labs/lab04/README.md).
+
 Milestone: MiniBoot loads and executes a bare-metal payload from SDRAM.
 
 ## Phase 2 — Real U-Boot startup

@@ -1,10 +1,10 @@
 # MiniBoot-Linux — Progress
 
-Last updated: 2026-12-06
+Last updated: 2026-12-13
 
-Current lab: **Lab 1.3 — lessons 1.3.1–1.3.4 complete (packaging build dependency follow-up open); 1.3.5.1 theory passed; next 1.3.5.2**
+Current lab: **Lab 1.3 closed as a development milestone; next Lab 1.4.1 — Hardware reset versus software handoff.**
 
-Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 2 / 32 (excluding Lab 0).
+Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 3 / 32 (excluding Lab 0).
 
 ## Lab 0 checklist — completed 2026-11-25
 
@@ -56,18 +56,18 @@ See [requirements](labs/lab02/README.md) and [evidence](labs/lab02/NOTES.md).
 - [x] 1.3.1 Raw binary versus packaged image (quiz B; storage/load/entry distinction clarified).
 - [x] 1.3.2 Image header design (quiz B; source reviewed, CRC coverage and unsigned magic documented).
 - [x] 1.3.3 CRC32 library (theory accelerated; developer reports host tests and build passed).
-- [x] 1.3.4 Image packaging tool (developer reports tests passed; committed source reviewed at 442c2627f8572f350f5a85bab249b233e832952b). Open R01: image target lacks BIN prerequisite.
-- [ ] 1.3.5 Image validation: 1.3.5.1 quiz B passed; next 1.3.5.2 header validation.
-- [ ] 1.3.6 Image loader.
-- [ ] 1.3.7 Integration and verification.
+- [x] 1.3.4 Image packaging tool (developer reports tests passed; committed source reviewed at 442c2627f8572f350f5a85bab249b233e832952b). R01 fixed at e913ce440ce981572053a3bc3ec150820e38c578 for the child image target.
+- [x] 1.3.5 Image validation: bounded parser, CRC, vector/MSP/entry checks and publish-on-success metadata; positive developer hardware test. Source 4b55190fe727590aa4c28c28f2caf0557f185694, tag lab-1.3.5 verified.
+- [x] 1.3.6 Image loader: reusable byte copy, testable loading core, DSB and destination CRC; quizzes .1–.4 B, positive hardware loading verified. Source e913ce440ce981572053a3bc3ec150820e38c578.
+- [x] 1.3.7 Integration and verification: coordinator and policy quizzes .1–.2 B; independent 596-byte equality and CRC checks reported passed. Development closure; regression gaps remain. Tags lab-1.3 and lab-1.3.7 verified at loader commit.
 
-See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). Previous combined reference patch passed positive hardware loading tests but is not the developer's current loader implementation.
+See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). Developer's own loader now has positive hardware evidence, separate from the earlier reference patch. Open: outdated tracked test_image.c API, absent tracked memory/loader tests, Makefile follow-ups, negative hardware tests and final Stage 2 handoff.
 
 ## Phase status
 
 | Phase | Completed | Status |
 | --- | --- | --- |
-| 1 — Custom bootloader | 2/4 | In progress (Lab 1.3, 4/7 lessons complete) |
+| 1 — Custom bootloader | 3/4 | In progress (Lab 1.4 next) |
 | 2 — U-Boot startup | 0/4 | Not started |
 | 3 — Global Data | 0/5 | Not started |
 | 4 — Relocation | 0/5 | Not started |
@@ -92,7 +92,7 @@ See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). Pr
 
 ## Open setup notes
 
-- Stage 1 and Stage 2 startup/linker tests and root Makefile implemented. Stage 1 clock, SDRAM and MPU verified on board; developer image validation/loading and handoff remain pending. Stage 2 runtime not yet executed.
+- Stage 1 and Stage 2 startup/linker tests and root Makefile implemented. Stage 1 clock, SDRAM and MPU verified on board; developer image validation/loading verified on the positive path; handoff remains pending. Stage 2 runtime not yet executed.
 - third_party directories contain placeholders; actual submodules will be added at the relevant labs.
 - docs/labs/lab01/ and lab02/ are tracked; add notes as labs proceed.
 - build/ is the agreed output directory and is ignored by Git.
@@ -101,7 +101,7 @@ See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). Pr
 
 ## Next lab
 
-Lesson 1.3.5.2 — Header validation. Address packaging dependency R01; introduce bounded buffer-based validation and error codes. Continue original mentoring approach; no full implementation unless explicitly requested.
+Lesson 1.4.1 — Hardware reset versus software handoff. Carry forward regression and build-system findings in lab03 notes; verify external SDRAM VTOR behavior before relying on it. Continue original mentoring approach; no full implementation unless explicitly requested.
 
 ## Record format for subsequent labs
 
