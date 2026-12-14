@@ -59,6 +59,10 @@ image: $(TARGET).bin
 		--type 1 \
 		--load-address 0xD0000000
 
+flash: $(TARGET).img
+	openocd -f board/stm32f429disc1.cfg -c "program $< verify reset exit 0x08020000"
+	@echo ""
+
 $(TARGET).bin: $(TARGET).elf
 	@echo "==== $@"
 	$(OBJCOPY) -O binary $< $@

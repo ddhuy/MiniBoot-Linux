@@ -3,6 +3,7 @@
 #include <memory.h>
 #include <memory_map.h>
 #include <mpu.h>
+#include <loader.h>
 #include <stdint.h>
 
 #define INIT_NOT_RUN (-100)
@@ -21,6 +22,8 @@ static void park(void) { for (;;) { __asm volatile("nop"); } }
 volatile int image_status = INIT_NOT_RUN;
 /**/
 struct image_info validated_image;
+/**/
+volatile int loader_status = INIT_NOT_RUN;
 
 
 /**
@@ -45,9 +48,15 @@ int main (void)
         MB_IMAGE_STORAGE_SIZE,
         &validated_image
     );
-    if (image_status != 0)
+    if (image_status != IMAGE_OK)
         park();
 
-    /* SDRAM is ready for Lab 1.3. No image loading or handoff yet. */
+    loader_status = image_load(&validated_image);
+    if (loader_status != LOADER_OK)
+        park();
+
+    /* Stage 2 is loaded and verified.
+     * CPU handoff is not performed yet.
+     */
     park();
 }

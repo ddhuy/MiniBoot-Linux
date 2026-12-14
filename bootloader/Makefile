@@ -43,8 +43,10 @@ SRCS += board/$(BOARD)/clock.c
 SRCS += board/$(BOARD)/memory.c
 SRCS += common/main.c
 SRCS += common/image.c
+SRCS += common/loader.c
 SRCS += drivers/gpio/gpio.c drivers/sdram/sdram.c
 SRCS += lib/crc32.c
+SRCS += lib/mem.c
 
 LDS  := board/$(BOARD)/linker.ld
 
@@ -56,7 +58,7 @@ OBJS := $(patsubst %,$(BUILD_DIR)/bootloader/%.o,$(basename $(SRCS)))
 
 all: $(TARGET).bin
 
-flash_bl: $(TARGET).elf
+flash: $(TARGET).elf
 	openocd -f board/stm32f429disc1.cfg -c "program $< verify reset exit"
 	@echo ""
 

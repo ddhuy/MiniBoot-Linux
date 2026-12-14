@@ -25,13 +25,16 @@ bootloader:
 	$(MAKE) -C bootloader
 
 flash_bl:
-	$(MAKE) -C bootloader flash_bl
+	$(MAKE) -C bootloader flash
 
 payload:
 	$(MAKE) -C payloads/$(PAYLOAD)
 
 image:
 	$(MAKE) -C payloads/$(PAYLOAD) image
+
+flash_pl:
+	$(MAKE) -C payloads/$(PAYLOAD) flash
 
 clean:
 	@rm -rf -- "$(BUILD_DIR)"

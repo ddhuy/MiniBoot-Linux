@@ -1,25 +1,10 @@
 #include <crc32.h>
+#include <mem.h>
 #include <memory_map.h>
 #include <image.h>
 
 _Static_assert(MB_IMAGE_STORAGE_SIZE > sizeof(struct image_header),
                "Flash image storage cannot hold a nonempty image");
-
-
-static void *byte_copy (
-    void *dst,
-    const void *src,
-    size_t n
-)
-{
-    unsigned char *d = dst;
-    const unsigned char *s = src;
-
-    for (size_t i = 0; i < n; ++i)
-        d[i] = s[i];
-
-    return dst;
-}
 
 
 /* Validate the fixed bare-metal destination region. */
@@ -56,8 +41,8 @@ static int image_validate_baremetal_entry(
     uint32_t initial_msp;
     uint32_t reset_vector;
 
-    byte_copy(&initial_msp, payload, sizeof(initial_msp));
-    byte_copy(&reset_vector, payload + sizeof(initial_msp),
+    mb_memcpy(&initial_msp, payload, sizeof(initial_msp));
+    mb_memcpy(&reset_vector, payload + sizeof(initial_msp),
               sizeof(reset_vector));
 
     if (initial_msp != MB_SDRAM_END)
@@ -109,7 +94,7 @@ int image_validate (
         return IMAGE_ERR_HEADER_SIZE;
 
     /* Copy memory to the local Header */
-    byte_copy(&header, image, sizeof(struct image_header));
+    mb_memcpy(&header, image, sizeof(struct image_header));
 
     if (header.magic != IMAGE_MAGIC)
         return IMAGE_ERR_MAGIC;
