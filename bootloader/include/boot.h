@@ -48,4 +48,19 @@ int boot_check_baremetal(const struct image_info *info);
  */
 int boot_prepare_interrupts(void);
 
+/**
+ * Boot an independently linked bare-metal payload.
+ *
+ * Caller must have successfully validated and loaded
+ * the image. Required peripheral interrupt sources
+ * and DMA transfers must already be quiescent.
+ *
+ * Returns a negative boot error on preparation failure.
+ * On success, transfers execution and never returns.
+ *
+ * Failure may leave interrupts masked or partially
+ * prepared. Caller must fail-stop.
+ */
+int boot_baremetal(const struct image_info *info);
+
 #endif /* MINIBOOT_BOOT_H */

@@ -25,8 +25,7 @@ volatile int image_status = INIT_NOT_RUN;
 struct image_info validated_image;
 /**/
 volatile int loader_status = INIT_NOT_RUN;
-volatile int boot_check_status = INIT_NOT_RUN;
-volatile int boot_irq_status = INIT_NOT_RUN;
+volatile int handoff_status = INIT_NOT_RUN;
 
 
 /**
@@ -58,12 +57,8 @@ int main (void)
     if (loader_status != LOADER_OK)
         park();
 
-    boot_check_status = boot_check_baremetal(&validated_image);
-    if (boot_check_status != BOOT_OK)
-        park();
-
-    boot_irq_status = boot_prepare_interrupts();
-    if (boot_irq_status != BOOT_OK)
+    handoff_status = boot_baremetal(&validated_image);
+    if (handoff_status != BOOT_OK)
         park();
 
     /* Interrupt environment prepared. CPU handoff is not performed yet. */

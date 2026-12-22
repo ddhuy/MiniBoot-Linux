@@ -1,5 +1,6 @@
 #include <boot.h>
 #include <barrier.h>
+#include <handoff.h>
 #include <image.h>
 #include <memory_map.h>
 #include <stdint.h>
@@ -183,4 +184,28 @@ int boot_prepare_interrupts(void)
         return BOOT_ERR_IRQ_STATE;
 
     return BOOT_OK;
+}
+
+int boot_baremetal(const struct image_info *info)
+{
+    int status;
+
+    /* Validate the image and CPU handoff prerequisites. */
+    status = boot_check_baremetal(info);
+
+    if (status != BOOT_OK)
+        return status;
+
+    /* Prepare the inherited interrupt environment. */
+    status = boot_prepare_interrupts();
+
+    if (status != BOOT_OK)
+        return status;
+
+    /* Transfer execution. This function never returns. */
+    arch_handoff(
+        info->initial_msp,
+        info->entry_addr,
+        info->load_addr
+    );
 }

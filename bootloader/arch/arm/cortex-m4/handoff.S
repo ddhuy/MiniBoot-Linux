@@ -28,7 +28,7 @@ arch_handoff:
 
     /* A normal return via LR must not re-enter the old C caller.
      * Point LR at a local Thumb fail-stop loop before abandoning MSP. */
-    adr.w r3, .Lhandoff_returned
+    ldr r3, =.Lhandoff_returned
     orr r3, r3, #1
     mov lr, r3
 
