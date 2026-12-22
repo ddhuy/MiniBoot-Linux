@@ -1,4 +1,5 @@
 #include <boot.h>
+#include <barrier.h>
 #include <image.h>
 #include <memory_map.h>
 #include <stdint.h>
@@ -70,6 +71,116 @@ int boot_check_baremetal(const struct image_info *info)
     if (vectors[0] != info->initial_msp ||
         vectors[1] != info->entry_addr)
         return BOOT_ERR_VECTOR;
+
+    return BOOT_OK;
+}
+
+
+/* Cortex-M4 core registers. Keep MMIO accesses volatile. */
+#define MMIO32(addr) (*(volatile uint32_t *)(uintptr_t)(addr))
+#define CORE_ICTR    MMIO32(0xE000E004U)
+#define SYST_CSR     MMIO32(0xE000E010U)
+#define SYST_RVR     MMIO32(0xE000E014U)
+#define SYST_CVR     MMIO32(0xE000E018U)
+#define SCB_ICSR     MMIO32(0xE000ED04U)
+#define NVIC_ISER    ((volatile uint32_t *)(uintptr_t)0xE000E100U)
+#define NVIC_ICER    ((volatile uint32_t *)(uintptr_t)0xE000E180U)
+#define NVIC_ISPR    ((volatile uint32_t *)(uintptr_t)0xE000E200U)
+#define NVIC_ICPR    ((volatile uint32_t *)(uintptr_t)0xE000E280U)
+#define NVIC_IABR    ((volatile uint32_t *)(uintptr_t)0xE000E300U)
+
+#define ICTR_INTLINESNUM_MASK  UINT32_C(0xF)
+#define SYST_CSR_ENABLE       (UINT32_C(1) << 0)
+#define SYST_CSR_TICKINT      (UINT32_C(1) << 1)
+#define SYST_CSR_CLKSOURCE    (UINT32_C(1) << 2)
+#define ICSR_PENDSTCLR        (UINT32_C(1) << 25)
+#define ICSR_PENDSTSET        (UINT32_C(1) << 26)
+#define ICSR_PENDSVCLR        (UINT32_C(1) << 27)
+#define ICSR_PENDSVSET        (UINT32_C(1) << 28)
+#define MB_NVIC_BANK_COUNT    3U
+
+/* STM32F429 external IRQs 0..90, with IRQ 79 reserved. */
+static const uint32_t irq_masks[MB_NVIC_BANK_COUNT] = {
+    UINT32_MAX, UINT32_MAX, UINT32_C(0x07FF7FFF)
+};
+
+static inline uint32_t read_primask(void)
+{
+    uint32_t value;
+    __asm__ volatile ("mrs %0, primask" : "=r"(value));
+    return value;
+}
+
+static inline uint32_t read_basepri(void)
+{
+    uint32_t value;
+    __asm__ volatile ("mrs %0, basepri" : "=r"(value));
+    return value;
+}
+
+static inline uint32_t read_faultmask(void)
+{
+    uint32_t value;
+    __asm__ volatile ("mrs %0, faultmask" : "=r"(value));
+    return value;
+}
+
+int boot_prepare_interrupts(void)
+{
+    if (read_ipsr() != 0U)
+        return BOOT_ERR_CONTEXT;
+    if (read_control() != 0U)
+        return BOOT_ERR_CONTROL;
+
+    /* Reject a different NVIC layout before touching its register banks. */
+    if ((CORE_ICTR & ICTR_INTLINESNUM_MASK) + 1U != MB_NVIC_BANK_COUNT)
+        return BOOT_ERR_NVIC_LAYOUT;
+
+    /* Keep configurable exceptions masked before clearing other masks. */
+    __asm__ volatile ("cpsid i" ::: "memory");
+    __asm__ volatile ("msr basepri, %0\n\tmsr faultmask, %0"
+                      :: "r"(UINT32_C(0)) : "memory");
+    __asm__ volatile ("isb sy" ::: "memory");
+
+    /* Current Stage 1 does not start interrupt-driven peripherals or DMA.
+     * Future drivers must quiesce their sources before this cleanup. */
+    SYST_CSR = 0U;
+    SYST_RVR = 0U;
+    SYST_CVR = 0U;
+
+    /* W1C: use assignment, never read-modify-write. */
+    for (unsigned i = 0; i < MB_NVIC_BANK_COUNT; ++i)
+        NVIC_ICER[i] = irq_masks[i];
+
+    mb_dsb();
+
+    for (unsigned i = 0; i < MB_NVIC_BANK_COUNT; ++i)
+        NVIC_ICPR[i] = irq_masks[i];
+
+    /* SysTick and PendSV are system exceptions, not external IRQs. */
+    SCB_ICSR = ICSR_PENDSTCLR | ICSR_PENDSVCLR;
+
+    mb_dsb();
+    __asm__ volatile ("isb sy" ::: "memory");
+
+    /* Check actual state, not the write-only clear commands. */
+    if (read_primask() != 1U || read_basepri() != 0U ||
+        read_faultmask() != 0U)
+        return BOOT_ERR_IRQ_STATE;
+
+    if ((SYST_CSR & (SYST_CSR_ENABLE | SYST_CSR_TICKINT |
+                     SYST_CSR_CLKSOURCE)) != 0U ||
+        SYST_RVR != 0U || SYST_CVR != 0U)
+        return BOOT_ERR_IRQ_STATE;
+
+    for (unsigned i = 0; i < MB_NVIC_BANK_COUNT; ++i)
+    {
+        if ((NVIC_ISER[i] | NVIC_ISPR[i] | NVIC_IABR[i]) != 0U)
+            return BOOT_ERR_IRQ_STATE;
+    }
+
+    if ((SCB_ICSR & (ICSR_PENDSTSET | ICSR_PENDSVSET)) != 0U)
+        return BOOT_ERR_IRQ_STATE;
 
     return BOOT_OK;
 }

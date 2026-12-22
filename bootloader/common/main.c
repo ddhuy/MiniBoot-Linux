@@ -26,6 +26,7 @@ struct image_info validated_image;
 /**/
 volatile int loader_status = INIT_NOT_RUN;
 volatile int boot_check_status = INIT_NOT_RUN;
+volatile int boot_irq_status = INIT_NOT_RUN;
 
 
 /**
@@ -61,6 +62,10 @@ int main (void)
     if (boot_check_status != BOOT_OK)
         park();
 
-    /* Handoff preflight passed. CPU handoff is not performed yet. */
+    boot_irq_status = boot_prepare_interrupts();
+    if (boot_irq_status != BOOT_OK)
+        park();
+
+    /* Interrupt environment prepared. CPU handoff is not performed yet. */
     park();
 }

@@ -14,7 +14,9 @@ enum boot_error
     BOOT_ERR_ENTRY        = -6,
     BOOT_ERR_CONTEXT      = -7,
     BOOT_ERR_CONTROL      = -8,
-    BOOT_ERR_VECTOR       = -9
+    BOOT_ERR_VECTOR       = -9,
+    BOOT_ERR_NVIC_LAYOUT  = -10,
+    BOOT_ERR_IRQ_STATE    = -11
 };
 
 /**
@@ -30,5 +32,20 @@ enum boot_error
  * entire payload has been reverified. No execution transfer occurs.
  */
 int boot_check_baremetal(const struct image_info *info);
+
+/**
+ * Prepare the Cortex-M4 interrupt environment after successful preflight.
+ * Caller must be privileged Thread mode using MSP, with Stage 1 peripheral
+ * interrupt sources and DMA already quiescent. The current reset-based
+ * MiniBoot path does not start such sources (FMC refresh remains running).
+ *
+ * On success: PRIMASK=1, BASEPRI=FAULTMASK=0, SysTick stopped,
+ * external IRQs disabled and pending bits cleared, SysTick/PendSV not pending.
+ * Does not change MSP, VTOR, clock, FMC or MPU configuration.
+ * After masking begins, failure may leave partially prepared state;
+ * caller must fail-stop, not resume ordinary interrupt-driven execution.
+ * NMI and HardFault remain possible; pending-state checks are snapshots.
+ */
+int boot_prepare_interrupts(void);
 
 #endif /* MINIBOOT_BOOT_H */
