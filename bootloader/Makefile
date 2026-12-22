@@ -44,6 +44,7 @@ SRCS += board/$(BOARD)/memory.c
 SRCS += common/main.c
 SRCS += common/image.c
 SRCS += common/loader.c
+SRCS += common/boot.c
 SRCS += drivers/gpio/gpio.c drivers/sdram/sdram.c
 SRCS += lib/crc32.c
 SRCS += lib/mem.c

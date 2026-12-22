@@ -1,3 +1,4 @@
+#include <boot.h>
 #include <clock.h>
 #include <image.h>
 #include <memory.h>
@@ -24,6 +25,7 @@ volatile int image_status = INIT_NOT_RUN;
 struct image_info validated_image;
 /**/
 volatile int loader_status = INIT_NOT_RUN;
+volatile int boot_check_status = INIT_NOT_RUN;
 
 
 /**
@@ -55,8 +57,10 @@ int main (void)
     if (loader_status != LOADER_OK)
         park();
 
-    /* Stage 2 is loaded and verified.
-     * CPU handoff is not performed yet.
-     */
+    boot_check_status = boot_check_baremetal(&validated_image);
+    if (boot_check_status != BOOT_OK)
+        park();
+
+    /* Handoff preflight passed. CPU handoff is not performed yet. */
     park();
 }

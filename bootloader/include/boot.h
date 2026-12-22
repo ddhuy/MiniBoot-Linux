@@ -1,0 +1,34 @@
+#ifndef MINIBOOT_BOOT_H
+#define MINIBOOT_BOOT_H
+
+struct image_info;
+
+enum boot_error
+{
+    BOOT_OK               =  0,
+    BOOT_ERR_ARGUMENT     = -1,
+    BOOT_ERR_TYPE         = -2,
+    BOOT_ERR_LOAD_ADDR    = -3,
+    BOOT_ERR_SIZE         = -4,
+    BOOT_ERR_MSP          = -5,
+    BOOT_ERR_ENTRY        = -6,
+    BOOT_ERR_CONTEXT      = -7,
+    BOOT_ERR_CONTROL      = -8,
+    BOOT_ERR_VECTOR       = -9
+};
+
+/**
+ * Check basic bare-metal handoff prerequisites without changing CPU
+ * configuration or payload memory.
+ *
+ * Caller must have successfully validated and loaded the image, and
+ * provide readable, stable metadata outside the loaded image. SDRAM
+ * must be initialized, accessible and executable; metadata and loaded
+ * bytes must remain stable until handoff.
+ *
+ * BOOT_OK does not imply that interrupts are quiescent or that the
+ * entire payload has been reverified. No execution transfer occurs.
+ */
+int boot_check_baremetal(const struct image_info *info);
+
+#endif /* MINIBOOT_BOOT_H */
