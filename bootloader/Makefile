@@ -30,6 +30,10 @@ CFLAGS   = $(CPU_FLAGS) -O0 -g3 \
 LDFLAGS  = $(CPU_FLAGS) -nostdlib \
 			-Wl,--gc-sections -Wl,--fatal-warnings -Wl,-Map=$(TARGET).map
 
+# Lab 1.4.9.3: retain the uncalled trampoline for ELF inspection.
+# Remove this flag when the boot coordinator references arch_handoff.
+LDFLAGS += -Wl,--undefined=arch_handoff
+
 INCLUDES = -I ./ -I $(BIN_DIR)/include
 
 
@@ -37,6 +41,7 @@ INCLUDES = -I ./ -I $(BIN_DIR)/include
 # Bootloader
 #
 SRCS := arch/arm/$(ARCH)/startup.S
+SRCS += arch/arm/$(ARCH)/handoff.S
 
 SRCS += arch/arm/$(ARCH)/mpu.c
 SRCS += board/$(BOARD)/clock.c
