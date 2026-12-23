@@ -61,6 +61,6 @@ int main (void)
     if (handoff_status != BOOT_OK)
         park();
 
-    /* Interrupt environment prepared. CPU handoff is not performed yet. */
+    /* Only reached if boot preparation failed */
     park();
 }

@@ -107,7 +107,43 @@ default_handler:
     weak_handler memmanage_handler
     weak_handler busfault_handler
     weak_handler usagefault_handler
-    weak_handler svc_handler
     weak_handler debugmon_handler
     weak_handler pendsv_handler
     weak_handler systick_handler
+
+
+/* Capture the basic exception frame before any C prologue. */
+    .section .text.svc_handler, "ax", %progbits
+    .global svc_handler
+    .type svc_handler, %function
+    .thumb_func
+svc_handler:
+    mrs r0, msp
+    mov r1, lr
+    b.w svc_handler_c
+    .size svc_handler, . - svc_handler
+
+
+/* Controlled Thread-mode SVC trigger; no software stack changes.
+ * Caller has verified the inherited mask and interrupt environment. */
+    .section .text.svc_trigger, "ax", %progbits
+    .global svc_trigger
+    .type svc_trigger, %function
+    .thumb_func
+svc_trigger:
+    mrs r0, msp
+    ldr r1, =svc_msp_before
+    str r0, [r1]
+    cpsie i
+    isb sy
+    svc #0
+    .global svc_resume
+svc_resume:
+    cpsid i
+    isb sy
+    mrs r0, msp
+    ldr r1, =svc_msp_after
+    str r0, [r1]
+    bx lr
+    .size svc_trigger, . - svc_trigger
+    .ltorg
