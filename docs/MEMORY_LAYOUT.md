@@ -67,7 +67,7 @@ Committed implementation: 15b963225d187b1e84a82727f19da2937dd3cb8f. Values below
 
 Measured BIN size 596 bytes (0x254), equal to __image_end - __image_start for this layout. Static SDRAM 604 bytes plus 4096-byte stack budget = 4700 bytes, leaving 8383908 bytes. No heap. Stack budget is not measured high-water usage. BSS and stack excluded from BIN. RX segment contains 592 file/memory bytes, RW segment 4 file bytes and 12 memory bytes. These permissions are ELF metadata, not hardware protection.
 
-Persistent storage provisionally starts at 0x08020000, independent of linked LMA. Do not overlap loader scratch buffers and live payload state. Revisit image end and stack overlap checks if additional allocated sections are introduced. SDRAM initialization and executable mapping verified; returning function execution verified, independent Stage 2 runtime execution remains pending.
+Persistent storage provisionally starts at 0x08020000, independent of linked LMA. Do not overlap loader scratch buffers and live payload state. Revisit image end and stack overlap checks if additional allocated sections are introduced. SDRAM initialization and executable mapping verified; independent Stage 2 runtime execution subsequently verified in Lab 1.4.
 
 ## Clock driver additions (Lab 1.2.2)
 
@@ -76,3 +76,18 @@ The private clock_rates object contains four uint32_t values (16 bytes); global 
 ## Lab 1.3 packaged storage
 
 Header [0x08020000,0x08020020); payload starts at 0x08020020. Source partition capacity 0x001E0000 (1920 KiB); maximum raw stored payload 0x001DFFE0 = 1,966,048 bytes, before any stricter runtime restrictions. SDRAM capacity 8 MiB does not increase source capacity. Reference 596-byte payload ends at 0x08020274 in Flash and 0xD0000254 in SDRAM. Developer loader now verified: 596-byte Flash and SDRAM dumps are identical, CRC32 0x28397C51. Raw SDRAM maximum is 0x007FF000 (8,384,512 bytes), leaving [0xD07FF000,0xD0800000) for the Stage 2 stack. Source capacity is the tighter limit. Stage 2 BSS remains a linker constraint. Current Stage 1 ELF size/stack high-water unmeasured. See lab03 notes.
+
+## Phase 1 final build (2026-12-22)
+
+Developer clean GNU Arm 13.3.Rel1 build, corresponding to source baseline `e7b9931a8227f1dd02204474fd414aa25d880fe0` (artifact SHA256 not supplied). `size` text category includes read-only sections; stack budgets are not high-water measurements.
+
+| Artifact / category | Stage 1 | Stage 2 |
+| --- | ---: | ---: |
+| text | 5416 | 1668 |
+| data | 24 | 4 |
+| bss | 44 | 64 |
+| BIN bytes | 5440 | 1672 |
+| IMG bytes | — | 1704 |
+| RAM budget including 4096-byte stack | 4164 | 5832 |
+
+Stage 1 BIN uses 4.15% of 128 KiB partition. Stage 2 IMG uses 0.087% of 1920 KiB partition. Header payload CRC 0x6409A1D1, header CRC 0x9DF19109, entry 0xD00001AD. Expected stored end 0x080206A8 exclusive. Stage 2 BSS [0xD0000688,0xD00006C8); stack [0xD07FF000,0xD0800000). SVC hardware frame 0xD07FFFC8, pre/post MSP 0xD07FFFE8; 32 bytes, no padding. No partition changes. See [Lab 1.4 evidence](labs/lab04/NOTES.md).

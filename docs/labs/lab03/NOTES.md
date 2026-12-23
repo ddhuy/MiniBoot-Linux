@@ -41,3 +41,7 @@ Independent developer Python check: both dump sizes 596, byte equality assertion
 - Negative hardware tests remain open: invalid source -> image_status=-11, loader_status=-100; injected SDRAM corruption before CRC -> image_status=0, loader_status=-5; restore valid image and verify. Complete host sanitizer suite and fresh full firmware build not independently verified in this review. No production source changes made.
 
 Lab 1.3 development and positive hardware milestone closed; not a claim of complete regression qualification. Next Lab 1.4.1. Confirm VTOR at 0xD0000000 and controlled exception dispatch before depending on external vector ownership.
+
+## Phase 1 regression follow-up — 2026-12-22
+
+Historical findings above retained. Commit `420688a6ea88e47e5160831b778bf87a88976804` resolves obsolete validator test API, adds memory/loader tests and corrects image dependencies (current lab-1.3 tag points to this fix). Developer clean `make -j4 all` and `make test HOST_CC=gcc` passed at -O0 and -O2: CRC32 0xCBF43926, 9616 copy cases, 39 validator cases, 27 loader cases per optimization level including integration. No new independent sanitizer run or negative image/loader hardware test evidenced. Lab 1.4 handoff and SVC positive tests passed; deferred items tracked in [Lab 1.4 notes](../lab04/NOTES.md). Optional packer hardening and internal API documentation remain follow-ups.

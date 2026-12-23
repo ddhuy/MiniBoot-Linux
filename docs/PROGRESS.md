@@ -1,10 +1,10 @@
 # MiniBoot-Linux — Progress
 
-Last updated: 2026-12-13
+Last updated: 2026-12-22
 
-Current lab: **Lab 1.3 closed as a development milestone; next Lab 1.4.1 — Hardware reset versus software handoff.**
+Current lab: **Phase 1 functionally complete; next Lab 2.1 — Build and boot upstream U-Boot. Deferred regressions recorded.**
 
-Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 3 / 32 (excluding Lab 0).
+Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 4 / 32 (excluding Lab 0).
 
 ## Lab 0 checklist — completed 2026-11-25
 
@@ -61,14 +61,25 @@ See [requirements](labs/lab02/README.md) and [evidence](labs/lab02/NOTES.md).
 - [x] 1.3.6 Image loader: reusable byte copy, testable loading core, DSB and destination CRC; quizzes .1–.4 B, positive hardware loading verified. Source e913ce440ce981572053a3bc3ec150820e38c578.
 - [x] 1.3.7 Integration and verification: coordinator and policy quizzes .1–.2 B; independent 596-byte equality and CRC checks reported passed. Development closure; regression gaps remain. Tags lab-1.3 and lab-1.3.7 verified at loader commit.
 
-See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). Developer's own loader now has positive hardware evidence, separate from the earlier reference patch. Open: outdated tracked test_image.c API, absent tracked memory/loader tests, Makefile follow-ups, negative hardware tests and final Stage 2 handoff.
+See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). Developer's own loader now has positive hardware evidence, separate from the earlier reference patch. Host test and image dependency findings resolved at 420688a; clean build and host regressions passed. Negative image/loader hardware tests remain unreported; Stage 2 handoff verified in Lab 1.4.
+
+## Lab 1.4 lesson progress
+
+- [x] 1.4.1–1.4.5 Reset vs handoff, mode/privilege, stack selection, masks, pending IRQ cleanup.
+- [x] 1.4.6 Direct SDRAM VTOR readback and controlled dispatch verified on target.
+- [x] 1.4.7–1.4.8 Assembly trampoline and independent Stage 2 runtime.
+- [x] 1.4.9.1–1.4.9.5 Preflight, interrupt preparation (positive path), trampoline, coordinator and Stage 2 execution.
+- [x] 1.4.9.6 A BSS poisoning and B SVC functional verification; quiz B correct for each.
+- [x] 1.4.9.7 Final review: clean build and host tests at -O0/-O2, B1 invalid MSP rejection. Developer elected to defer B2, B3, B4 and seeded cleanup; Phase 1 final theory quiz answer not recorded. Optional direct SVC single-step not required.
+
+Source baseline `e7b9931a8227f1dd02204474fd414aa25d880fe0`. See [requirements](labs/lab04/README.md) and [evidence](labs/lab04/NOTES.md).
 
 ## Phase status
 
 | Phase | Completed | Status |
 | --- | --- | --- |
-| 1 — Custom bootloader | 3/4 | In progress (Lab 1.4 next) |
-| 2 — U-Boot startup | 0/4 | Not started |
+| 1 — Custom bootloader | 4/4 | Functional milestone complete; deferred regression |
+| 2 — U-Boot startup | 0/4 | Next (Lab 2.1) |
 | 3 — Global Data | 0/5 | Not started |
 | 4 — Relocation | 0/5 | Not started |
 | 5 — Integration | 0/4 | Not started |
@@ -92,7 +103,7 @@ See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). De
 
 ## Open setup notes
 
-- Stage 1 and Stage 2 startup/linker tests and root Makefile implemented. Stage 1 clock, SDRAM and MPU verified on board; developer image validation/loading verified on the positive path; handoff remains pending. Stage 2 runtime not yet executed.
+- Stage 1 and Stage 2 startup/linker tests and root Makefile implemented. Stage 1 clock, SDRAM and MPU verified on board; developer image validation/loading verified on the positive path; handoff and Stage 2 runtime verified, including SVC.
 - third_party directories contain placeholders; actual submodules will be added at the relevant labs.
 - docs/labs/lab01/ and lab02/ are tracked; add notes as labs proceed.
 - build/ is the agreed output directory and is ignored by Git.
@@ -101,7 +112,7 @@ See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). De
 
 ## Next lab
 
-Lesson 1.4.1 — Hardware reset versus software handoff. Carry forward regression and build-system findings in lab03 notes; verify external SDRAM VTOR behavior before relying on it. Continue original mentoring approach; no full implementation unless explicitly requested.
+Lab 2.1 — Build and boot native upstream U-Boot. Pin revision and verify board configuration and UART prompt before second-stage adaptation. Carry deferred regression items forward, preferably resolve before Phase 5. Continue original mentoring approach; no full implementation unless explicitly requested.
 
 ## Record format for subsequent labs
 
