@@ -1,10 +1,10 @@
 # MiniBoot-Linux — Progress
 
-Last updated: 2026-12-22
+Last updated: 2026-12-25
 
-Current lab: **Phase 1 functionally complete; next Lab 2.1 — Build and boot upstream U-Boot. Deferred regressions recorded.**
+Current lab: **Lab 3.1 — Why Global Data is needed. Phase 2 coursework complete; examination follow-up deferred by developer's decision to advance.**
 
-Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 4 / 32 (excluding Lab 0).
+Curriculum: [ROADMAP.md](ROADMAP.md). Implementation labs completed: 8 / 32 (including conceptual Phase 2 labs; deferred checks not passed) (excluding Lab 0).
 
 ## Lab 0 checklist — completed 2026-11-25
 
@@ -74,13 +74,23 @@ See [requirements](labs/lab03/README.md) and [evidence](labs/lab03/NOTES.md). De
 
 Source baseline `e7b9931a8227f1dd02204474fd414aa25d880fe0`. See [requirements](labs/lab04/README.md) and [evidence](labs/lab04/NOTES.md).
 
+## Phase 2 learning record (2026-12-23–25)
+
+- Lab 2.1: native upstream U-Boot built, flashed and UART prompt observed; GDB PC/SP/R9 in SDRAM verified by developer.
+- Lab 2.2: ELF entry, Thumb vectors, VMA/LMA, raw binary spacing, BSS overlay and conceptual relocation completed; exact section sizes and zero BSS reported by size remain uninvestigated.
+- Lab 2.3: startup, aligned stack, early GD reservation and initialization studied conceptually; instruction-level GDB trace deferred to Phase 3.
+- Lab 2.4: board_init_f/r and intermediate runtime studied conceptually; detailed relocation trace deferred to Phase 4.
+- Final open-ended examination: 85/100 (Q1–Q10: 9, 9.5, 8.5, 10, 9, 8, 9, 7.5, 9.5, 5). Numerical threshold met; full Level 1 mastery not signed off. R1 GD reservation vs initialization, R2 transition ordering, R3 interrupt safety not answered. Developer requested advancing; carry these into Phases 3–5.
+
+See [Phase 2 evidence and deferred work](labs/phase02/NOTES.md).
+
 ## Phase status
 
 | Phase | Completed | Status |
 | --- | --- | --- |
 | 1 — Custom bootloader | 4/4 | Functional milestone complete; deferred regression |
-| 2 — U-Boot startup | 0/4 | Next (Lab 2.1) |
-| 3 — Global Data | 0/5 | Not started |
+| 2 — U-Boot startup | 4/4 | Coursework complete; exam 85/100, follow-up open |
+| 3 — Global Data | 0/5 | Next (Lab 3.1) |
 | 4 — Relocation | 0/5 | Not started |
 | 5 — Integration | 0/4 | Not started |
 | 6 — No-MMU Linux | 0/4 | Not started |
@@ -96,7 +106,7 @@ Source baseline `e7b9931a8227f1dd02204474fd414aa25d880fe0`. See [requirements](l
 | arm-none-eabi-gcc / binutils | GNU Arm toolchain 13.3.Rel1, GCC 13.3.1 per build log; exact binutils version not recorded |
 | GDB / OpenOCD | Exact versions not recorded |
 | Make / Python | To be recorded |
-| U-Boot revision | Not pinned |
+| U-Boot revision | Local build v2025.04, 34820924edbc4ec7803eb89d9852f4b870fa760a; remote gitlink not yet recorded |
 | Linux revision | Not pinned |
 | Buildroot revision / Linux toolchain | Not pinned |
 | Hardware connectivity | ST-LINK and UART working per developer |
@@ -112,7 +122,7 @@ Source baseline `e7b9931a8227f1dd02204474fd414aa25d880fe0`. See [requirements](l
 
 ## Next lab
 
-Lab 2.1 — Build and boot native upstream U-Boot. Pin revision and verify board configuration and UART prompt before second-stage adaptation. Carry deferred regression items forward, preferably resolve before Phase 5. Continue original mentoring approach; no full implementation unless explicitly requested.
+Lab 3.1 — Why Global Data is needed. Read [requirements](labs/lab09/README.md). Revisit GD reservation and runtime transition ordering during Phase 3; revisit interrupt safety during Phase 4 and before Phase 5 integration. Use open-ended quizzes only. Carry Phase 1 regression items forward.
 
 ## Record format for subsequent labs
 

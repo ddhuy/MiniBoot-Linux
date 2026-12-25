@@ -1,6 +1,6 @@
 # MiniBoot-Linux — Architecture
 
-Status: Phase 1 functionally complete (2026-12-22); independent Stage 2 runtime and SVC exception dispatch verified on target. Deferred regression tests remain; see [Lab 1.4 evidence](labs/lab04/NOTES.md).
+Status: Phase 1 functionally complete; Phase 2 coursework complete (2026-12-25), native U-Boot boot verified. Examination follow-up and deferred verification remain. Next: Phase 3. See [Phase 1 evidence](labs/lab04/NOTES.md) and [Phase 2 notes](labs/phase02/NOTES.md).
 
 ## Target and goals
 STM32F429I-DISC1, Cortex-M4 without MMU. Learn independent loading, U-Boot startup, Global Data, relocation and no-MMU Linux.
@@ -62,3 +62,7 @@ Lab 1.3 source 442c2627f8572f350f5a85bab249b233e832952b: image.h specifies MBI1 
 ## Phase 1 final handoff (Lab 1.4)
 
 Source baseline `e7b9931a8227f1dd02204474fd414aa25d880fe0`. `boot_baremetal()` validates the loaded vectors and CPU context, prepares interrupt state and calls the non-returning assembly trampoline. The trampoline transfers VTOR, MSP and PC with barriers and no old-stack accesses after MSP switch. Stage 2 clears its BSS and independently services SVC in SDRAM, then restores Thread/MSP context and explicitly masks configurable exceptions again. Clock/FMC/MPU state is inherited. No MMU, FPU context, general peripheral/DMA shutdown or production recovery policy is implemented. Native U-Boot is next, not second-stage adaptation.
+
+## Native U-Boot startup (Phase 2)
+
+Native v2025.04 STM32F429 Discovery boot is a separate configuration from MiniBoot. Reset vectors in Flash establish initial CCM MSP; reset branches to _main. Early assembly aligns SP, computes GD/early malloc reservation, moves SP, establishes R9 and initializes GD. board_init_f() prepares hardware and final SDRAM reservations, including a new GD copy. Assembly then switches SP and R9 before code relocation; after relocation it establishes vector/runtime state, clears BSS and enters board_init_r(). This is the studied conceptual sequence, not an instruction-by-instruction target trace. Native command prompt and SDRAM PC/SP/R9 observed. The second-stage entry contract remains experimental.

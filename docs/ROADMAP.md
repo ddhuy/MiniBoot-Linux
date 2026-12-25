@@ -4,7 +4,7 @@ Target: STM32F429I-DISC1 (ARM Cortex-M4, no MMU, 2 MiB internal Flash, 8 MiB ext
 
 ## Goals and approach
 
-Build a custom first-stage loader, understand real U-Boot startup, Global Data and relocation, then boot no-MMU Linux. Reuse previous bare-metal and MiniBoot-DM knowledge. Learn the mechanism, implement a minimal example, inspect upstream code, verify with GDB and hardware, and answer a quiz. The developer implements the labs; the agent mentors and reviews.
+Build a custom first-stage loader, understand real U-Boot startup, Global Data and relocation, then boot no-MMU Linux. Reuse previous bare-metal and MiniBoot-DM knowledge. Learn the mechanism, implement a minimal example, inspect upstream code, verify with GDB and hardware, and answer open-ended questions plus a final phase examination. The developer implements the labs; the agent mentors and reviews.
 
 ## Target boot paths
 
@@ -54,7 +54,7 @@ Milestone achieved 2026-12-22: MiniBoot loads and executes a bare-metal payload 
 | 2.3 | Reset, start.S and _main | Trace actual Cortex-M startup in GDB. |
 | 2.4 | board_init_f() and board_init_r() | Map early and late initialization and C runtime constraints. |
 
-Milestone: Explain the reset-to-command-prompt sequence.
+Milestone: Explain the reset-to-command-prompt sequence. Coursework completed 2026-12-25; native boot and relocated register state observed. Examination 85/100; outstanding GD, transition and interrupt reasoning review carried forward at developer request. See [Phase 2 notes](labs/phase02/NOTES.md). Next: [Lab 3.1](labs/lab09/README.md).
 
 ## Phase 3 — Global Data (GD)
 

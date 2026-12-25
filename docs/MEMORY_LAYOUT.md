@@ -91,3 +91,7 @@ Developer clean GNU Arm 13.3.Rel1 build, corresponding to source baseline `e7b99
 | RAM budget including 4096-byte stack | 4164 | 5832 |
 
 Stage 1 BIN uses 4.15% of 128 KiB partition. Stage 2 IMG uses 0.087% of 1920 KiB partition. Header payload CRC 0x6409A1D1, header CRC 0x9DF19109, entry 0xD00001AD. Expected stored end 0x080206A8 exclusive. Stage 2 BSS [0xD0000688,0xD00006C8); stack [0xD07FF000,0xD0800000). SVC hardware frame 0xD07FFFC8, pre/post MSP 0xD07FFFE8; 32 bytes, no padding. No partition changes. See [Lab 1.4 evidence](labs/lab04/NOTES.md).
+
+## Native U-Boot observation (Phase 2)
+
+Separate native firmware configuration, not a modification to MiniBoot's partitions. Developer reports Flash base 0x08000000, 2 MiB; SDRAM [0x90000000,0x90800000), 8 MiB; relocation base 0x907CA000, offset 0x887CA000; runtime control FDT 0x905C2CD0. GDB PC 0x907D85BA, SP 0x905C2B68, R9 0x905C7EF0. Initial vector MSP 0x10010000. The SDRAM mapping differs from MiniBoot's 0xD0000000; exact FMC remap mechanism remains to be verified. Raw BIN 169580 bytes; exact copy/BSS/DTB sizes and full reservation layout deferred. See [Phase 2 notes](labs/phase02/NOTES.md).

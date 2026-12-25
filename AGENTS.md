@@ -47,7 +47,7 @@ Use the original incremental mentoring approach with selective verification:
 3. Let the developer implement core mechanisms, or study the actual upstream implementation when that is more educational.
 4. Review the implementation, explain meaningful issues, correct them and build where applicable.
 5. Verify the concept using the smallest useful experiment, source inspection, ELF/disassembly analysis, host tests or GDB.
-6. Assess understanding with a short quiz, open-ended explanation or prediction exercise.
+6. Assess understanding with open-ended questions only; no multiple-choice options or hints unless requested. Review the developer's independent reasoning and correct gaps.
 7. Move to the next lesson when the educational objective is achieved.
 
 Hardware verification is required when the objective depends on actual target behavior (for example, reaching the U-Boot prompt, observing relocation or booting Linux), not for every supporting concept. Additional experiments should introduce meaningful new knowledge. Avoid exhaustive regression testing, minor refactoring and production hardening by default; defer and record them unless needed for correctness, safe integration or a later prerequisite. Never mark unperformed tests as passed. Address critical defects before proceeding and preserve the distinction between functional educational milestones and production qualification.
@@ -62,7 +62,7 @@ Keep documentation updates grouped into one documentation-only commit per major 
 - Avoid repeating the same explanation in prose, tables, diagrams and summaries. Omit redundant progress displays and recaps.
 - Expand fundamental or unfamiliar concepts as needed; summarize familiar material and supporting details.
 - Focus reviews on actionable findings, relevant evidence and important limitations.
-- Alternate recognition quizzes with independent reasoning, recall and prediction exercises when appropriate.
+- Use independent reasoning, recall and prediction exercises. Give a final open-ended examination at each phase milestone; record scores, corrections and unresolved concepts. Normally require 85/100 and resolution of fundamental Level 1 misconceptions; if the developer elects to advance, explicitly carry outstanding review items forward rather than claim mastery.
 
 ## Code Review Requirements
 
